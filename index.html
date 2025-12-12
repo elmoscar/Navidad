@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorteo Navideño - Unidad Editorial</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animación de nieve */
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: white;
+            font-size: 1em;
+            font-family: Arial, sans-serif;
+            text-shadow: 0 0 5px #000;
+            z-index: 1;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh);
+            }
+        }
+
+        /* Pantalla de bienvenida */
+        #welcome-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        #welcome-screen.hidden {
+            display: none;
+        }
+
+        /* Header con logo y título en línea */
+        .header-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            animation: fadeInDown 1s ease;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            max-width: 150px;
+            height: auto;
+            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.5));
+        }
+
+        h1 {
+            color: white;
+            font-size: 2.5em;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            animation: fadeInUp 1s ease;
+        }
+
+        .subtitle {
+            color: #ffd700;
+            font-size: 1.3em;
+            margin-bottom: 30px;
+            animation: fadeInUp 1.2s ease;
+        }
+
+        /* Contenedor principal de dos columnas */
+        .main-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 60px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            animation: fadeIn 1.5s ease;
+        }
+
+        /* Slider de premios */
+        .prizes-slider {
+            width: 100%;
+            max-width: 500px;
+            height: 600px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            flex-shrink: 0;
+        }
+
+        /* Contenedor del botón */
+        .button-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .slider-container {
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.5s ease;
+            height: 100%;
+        }
+
+        .slide {
+            min-height: 600px;
+            height: 600px;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .slide-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 20px;
+            font-size: 1.2em;
+            text-align: center;
+        }
+
+        .slider-controls {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .slider-btn {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            color: white;
+            font-size: 2em;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: background 0.3s;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slider-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #1e3c72;
+            border: none;
+            padding: 20px 60px;
+            font-size: 1.5em;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255, 215, 0, 0.5);
+            transition: transform 0.3s, box-shadow 0.3s;
+            animation: pulse 2s infinite;
+        }
+
+        .start-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(255, 215, 0, 0.7);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Pantalla de sorteo */
+        #raffle-screen {
+            display: none;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        #raffle-screen.active {
+            display: block;
+        }
+
+        .raffle-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .current-prize {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .prize-display {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .prize-image-container {
+            flex: 1;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .prize-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 15px;
+            display: block;
+        }
+
+        .prize-title {
+            background: rgba(0, 0, 0, 0.8);
+            color: #ffd700;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 1.3em;
+            font-weight: bold;
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .dice-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+        }
+
+        .dice {
+            width: 150px;
+            height: 150px;
+            background: white;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4em;
+            font-weight: bold;
+            color: #1e3c72;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            animation: spin 0.1s linear infinite;
+        }
+
+        .dice.stopping {
+            animation: slowSpin 2s ease-out forwards;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes slowSpin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(1080deg);
+            }
+        }
+
+        .winner-info {
+            flex: 1;
+            text-align: left;
+        }
+
+        .winner-label {
+            color: #ffd700;
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .winner-name {
+            color: white;
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .winner-department {
+            color: #cccccc;
+            font-size: 1.2em;
+        }
+
+        /* Historial de premios */
+        .prizes-history {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .history-title {
+            color: white;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .history-item img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .history-item-info {
+            flex: 1;
+            color: white;
+        }
+
+        .history-prize-title {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #ffd700;
+            margin-bottom: 5px;
+        }
+
+        .history-winner {
+            font-size: 1em;
+        }
+
+        .history-department {
+            font-size: 0.9em;
+            color: #cccccc;
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 1.5em;
+            padding: 50px;
+        }
+
+        .error {
+            background: rgba(255, 0, 0, 0.2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px;
+        }
+
+        /* Scrollbar personalizada */
+        .history-list::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .history-list::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .history-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+
+        .history-list::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-content {
+                gap: 40px;
+            }
+
+            .prizes-slider {
+                max-width: 450px;
+                height: 550px;
+            }
+
+            .slide {
+                min-height: 550px;
+                height: 550px;
+            }
+
+            .history-list {
+                max-height: 70vh;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                flex-direction: column;
+                gap: 30px;
+                align-items: center;
+            }
+
+            h1 {
+                font-size: 2.2em;
+            }
+
+            .subtitle {
+                font-size: 1.1em;
+            }
+
+            .prizes-slider {
+                max-width: 450px;
+                height: 550px;
+                margin: 0 auto;
+            }
+
+            .slide {
+                min-height: 550px;
+                height: 550px;
+            }
+
+            .header-container {
+                gap: 20px;
+            }
+
+            .logo {
+                max-width: 130px;
+            }
+
+            .button-container {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .prizes-history {
+                width: 100%;
+                max-width: 600px;
+            }
+
+            .history-list {
+                max-height: 60vh;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .logo {
+                max-width: 100px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+                text-align: center;
+            }
+
+            .subtitle {
+                font-size: 1em;
+                padding: 0 20px;
+                text-align: center;
+            }
+
+            .prizes-slider {
+                max-width: 90%;
+                height: 450px;
+            }
+
+            .slide {
+                min-height: 450px;
+                height: 450px;
+            }
+
+            .slide img {
+                max-width: 90%;
+                max-height: 70%;
+            }
+
+            .prize-title {
+                font-size: 1.1em;
+                padding: 0 15px;
+            }
+
+            .start-button {
+                padding: 15px 40px;
+                font-size: 1.2em;
+            }
+
+            .winner-label {
+                font-size: 1.2em;
+            }
+
+            .winner-name {
+                font-size: 2em;
+                padding: 0 15px;
+                text-align: center;
+            }
+
+            .winner-department {
+                font-size: 1em;
+                padding: 0 15px;
+                text-align: center;
+            }
+
+            .prizes-history {
+                padding: 15px;
+            }
+
+            .history-title {
+                font-size: 1.5em;
+            }
+
+            .history-item {
+                flex-direction: column;
+                text-align: center;
+                padding: 12px;
+            }
+
+            .history-item img {
+                width: 100px;
+                height: 100px;
+            }
+
+            .history-prize-title {
+                font-size: 1em;
+            }
+
+            .history-winner {
+                font-size: 0.9em;
+            }
+
+            .history-department {
+                font-size: 0.85em;
+            }
+
+            .history-list {
+                max-height: 50vh;
+            }
+
+            .dice-animation {
+                width: 120px;
+                height: 120px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .subtitle {
+                font-size: 0.9em;
+            }
+
+            .prizes-slider {
+                max-width: 95%;
+                height: 400px;
+            }
+
+            .slide {
+                min-height: 400px;
+                height: 400px;
+            }
+
+            .slide img {
+                max-width: 85%;
+                max-height: 65%;
+            }
+
+            .prize-title {
+                font-size: 1em;
+                padding: 0 10px;
+            }
+
+            .start-button {
+                padding: 12px 30px;
+                font-size: 1.1em;
+            }
+
+            .winner-label {
+                font-size: 1em;
+            }
+
+            .winner-name {
+                font-size: 1.5em;
+                word-break: break-word;
+            }
+
+            .winner-department {
+                font-size: 0.9em;
+            }
+
+            .history-title {
+                font-size: 1.3em;
+            }
+
+            .history-item img {
+                width: 80px;
+                height: 80px;
+            }
+
+            .history-prize-title {
+                font-size: 0.95em;
+            }
+
+            .history-winner {
+                font-size: 0.85em;
+            }
+
+            .history-department {
+                font-size: 0.8em;
+            }
+
+            .history-list {
+                max-height: 40vh;
+            }
+
+            .dice-animation {
+                width: 100px;
+                height: 100px;
+            }
+
+            .logo {
+                max-width: 80px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            h1 {
+                font-size: 1.3em;
+            }
+
+            .subtitle {
+                font-size: 0.85em;
+            }
+
+            .prizes-slider {
+                height: 350px;
+            }
+
+            .slide {
+                min-height: 350px;
+                height: 350px;
+            }
+
+            .slide img {
+                max-width: 80%;
+                max-height: 60%;
+            }
+
+            .prize-title {
+                font-size: 0.9em;
+            }
+
+            .start-button {
+                padding: 10px 25px;
+                font-size: 1em;
+            }
+
+            .winner-name {
+                font-size: 1.3em;
+            }
+
+            .history-item {
+                padding: 10px;
+            }
+
+            .history-item img {
+                width: 70px;
+                height: 70px;
+            }
+
+            .logo {
+                max-width: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Efecto de nieve -->
+    <div id="snow-container"></div>
+
+    <!-- Pantalla de bienvenida -->
+    <div id="welcome-screen">
+        <!-- Header con logo y título en línea -->
+        <div class="header-container">
+            <img src="img/UE_2_color.png" alt="Unidad Editorial" class="logo">
+            <h1>🎄 Sorteo Navideño 🎁</h1>
+        </div>
+        
+        <p class="subtitle">¡Felices Fiestas a todos!</p>
+        
+        <!-- Contenedor principal de dos columnas -->
+        <div class="main-content">
+            <!-- Columna izquierda: Carrusel de premios -->
+            <div class="prizes-slider">
+                <div class="slider-container" id="slider-container">
+                    <!-- Los slides se cargarán dinámicamente -->
+                </div>
+                <div class="slider-controls">
+                    <button class="slider-btn" onclick="prevSlide()" title="Anterior">▲</button>
+                    <button class="slider-btn" onclick="nextSlide()" title="Siguiente">▼</button>
+                </div>
+            </div>
+            
+            <!-- Columna derecha: Botón de comenzar -->
+            <div class="button-container">
+                <button class="start-button" onclick="startRaffle()">
+                    🎲 Comenzar Sorteo 🎲
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pantalla de sorteo -->
+    <div id="raffle-screen">
+        <div class="raffle-container">
+            <div class="current-prize" id="current-prize">
+                <!-- El premio actual se mostrará aquí -->
+            </div>
+            
+            <div class="prizes-history">
+                <h2 class="history-title">🏆 Premios Entregados 🏆</h2>
+                <div class="history-list" id="history-list">
+                    <!-- El historial se llenará dinámicamente -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let prizes = [];
+        let participants = [];
+        let currentSlide = 0;
+        let currentPrizeIndex = 0;
+        let winners = [];
+
+        // Crear efecto de nieve
+        function createSnowflakes() {
+            const snowContainer = document.getElementById('snow-container');
+            for (let i = 0; i < 50; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.innerHTML = '❄';
+                snowflake.style.left = Math.random() * 100 + '%';
+                snowflake.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                snowflake.style.animationDelay = Math.random() * 5 + 's';
+                snowflake.style.opacity = Math.random();
+                snowflake.style.fontSize = (Math.random() * 10 + 10) + 'px';
+                snowContainer.appendChild(snowflake);
+            }
+        }
+
+        // Cargar datos del servidor
+        async function loadData() {
+            try {
+                const response = await fetch('sorteo.php');
+                
+                if (!response.ok) {
+                    throw new Error(`Error HTTP: ${response.status}`);
+                }
+                
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    const text = await response.text();
+                    console.error('Respuesta recibida:', text);
+                    throw new Error('La respuesta no es JSON válido');
+                }
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                prizes = data.prizes;
+                participants = data.participants;
+                
+                displaySlider();
+            } catch (error) {
+                console.error('Error al cargar datos:', error);
+                alert('Error al cargar los datos: ' + error.message);
+            }
+        }
+
+        // Mostrar slider de premios
+        function displaySlider() {
+            const container = document.getElementById('slider-container');
+            container.innerHTML = '';
+            
+            prizes.forEach((prize, index) => {
+                const slide = document.createElement('div');
+                slide.className = 'slide';
+                slide.innerHTML = `
+                    <img src="img/${prize.image}" alt="${prize.title}">
+                    <div class="slide-caption">${prize.title}</div>
+                `;
+                container.appendChild(slide);
+            });
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % prizes.length;
+            updateSlider();
+        }
+
+        function prevSlide() {
+            currentSlide = (currentSlide - 1 + prizes.length) % prizes.length;
+            updateSlider();
+        }
+
+        function updateSlider() {
+            const container = document.getElementById('slider-container');
+            container.style.transform = `translateY(-${currentSlide * 600}px)`;
+        }
+
+        // Iniciar sorteo
+        function startRaffle() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('raffle-screen').classList.add('active');
+            drawNextPrize();
+        }
+
+        // Sortear siguiente premio
+        function drawNextPrize() {
+            if (currentPrizeIndex >= prizes.length) {
+                alert('¡Sorteo completado! ¡Felicidades a todos los ganadores!');
+                return;
+            }
+
+            const prize = prizes[currentPrizeIndex];
+            const currentPrizeDiv = document.getElementById('current-prize');
+            
+            currentPrizeDiv.innerHTML = `
+                <div class="prize-display">
+                    <div class="prize-image-container">
+                        <div style="position: relative; width: 100%; max-width: 400px;">
+                            <img src="img/${prize.image}" alt="${prize.title}" class="prize-image">
+                            <div class="dice-container">
+                                <div class="dice" id="dice">0</div>
+                            </div>
+                        </div>
+                        <div class="prize-title">${prize.title}</div>
+                    </div>
+                    <div class="winner-info" id="winner-info" style="opacity: 0;">
+                        <div class="winner-label">🎉 GANADOR/A 🎉</div>
+                        <div class="winner-name" id="winner-name">-</div>
+                        <div class="winner-department" id="winner-department">-</div>
+                    </div>
+                </div>
+            `;
+
+            // Animar el dado
+            animateDice();
+        }
+
+        // Animar dado y seleccionar ganador
+        function animateDice() {
+            const dice = document.getElementById('dice');
+            let iterations = 0;
+            const maxIterations = 100;
+            const interval = 50;
+
+            const animation = setInterval(() => {
+                const randomNumber = Math.floor(Math.random() * participants.length) + 1;
+                dice.textContent = randomNumber;
+                iterations++;
+
+                if (iterations >= maxIterations) {
+                    clearInterval(animation);
+                    selectWinner();
+                }
+            }, interval);
+        }
+
+        // Seleccionar ganador
+        async function selectWinner() {
+            const dice = document.getElementById('dice');
+            dice.classList.add('stopping');
+
+            // Seleccionar un participante que no haya ganado
+            let availableParticipants = participants.filter(p => !winners.includes(p.id));
+            
+            if (availableParticipants.length === 0) {
+                alert('No hay más participantes disponibles');
+                return;
+            }
+
+            const winner = availableParticipants[Math.floor(Math.random() * availableParticipants.length)];
+            const prize = prizes[currentPrizeIndex];
+
+            setTimeout(() => {
+                dice.textContent = winner.id;
+                
+                // Mostrar información del ganador
+                const winnerInfo = document.getElementById('winner-info');
+                document.getElementById('winner-name').textContent = winner.name;
+                document.getElementById('winner-department').textContent = winner.department;
+                winnerInfo.style.opacity = '1';
+                winnerInfo.style.transition = 'opacity 1s ease';
+
+                // Registrar ganador
+                winners.push(winner.id);
+                
+                // Guardar en el servidor
+                saveWinner(winner.id, prize.title);
+
+                // Agregar al historial
+                setTimeout(() => {
+                    addToHistory(prize, winner);
+                    currentPrizeIndex++;
+                    
+                    // Continuar con el siguiente premio después de 3 segundos
+                    setTimeout(() => {
+                        drawNextPrize();
+                    }, 3000);
+                }, 2000);
+            }, 2000);
+        }
+
+        // Guardar ganador en el servidor
+        async function saveWinner(participantId, prizeTitle) {
+            try {
+                const response = await fetch('sorteo.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        participant_id: participantId,
+                        prize: prizeTitle
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Error HTTP: ${response.status}`);
+                }
+                
+                const contentType = response.headers.get('content-type');
+                if (contentType && contentType.includes('application/json')) {
+                    const result = await response.json();
+                    if (result.error) {
+                        console.error('Error al guardar:', result.error);
+                    }
+                } else {
+                    const text = await response.text();
+                    console.error('Respuesta no JSON al guardar:', text);
+                }
+            } catch (error) {
+                console.error('Error al guardar ganador:', error);
+            }
+        }
+
+        // Agregar al historial
+        function addToHistory(prize, winner) {
+            const historyList = document.getElementById('history-list');
+            const historyItem = document.createElement('div');
+            historyItem.className = 'history-item';
+            historyItem.innerHTML = `
+                <img src="img/${prize.image}" alt="${prize.title}">
+                <div class="history-item-info">
+                    <div class="history-prize-title">${prize.title}</div>
+                    <div class="history-winner">${winner.name}</div>
+                    <div class="history-department">${winner.department}</div>
+                </div>
+            `;
+            historyList.insertBefore(historyItem, historyList.firstChild);
+        }
+
+        // Inicializar
+        createSnowflakes();
+        loadData();
+
+        // Auto-avanzar slider cada 4 segundos
+        setInterval(() => {
+            if (!document.getElementById('welcome-screen').classList.contains('hidden')) {
+                nextSlide();
+            }
+        }, 4000);
+    </script>
+</body>
+</html>

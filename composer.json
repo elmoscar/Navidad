@@ -1,0 +1,13 @@
+{
+    "name": "comite/sorteo-navidad",
+    "description": "Sistema de sorteo navideño",
+    "type": "project",
+    "require": {
+        "phpoffice/phpspreadsheet": "^1.29"
+    },
+    "config": {
+        "platform": {
+            "php": "7.4"
+        }
+    }
+}

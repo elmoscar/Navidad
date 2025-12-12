@@ -1,0 +1,219 @@
+<?php
+// Suprimir warnings y errores para que no interfieran con JSON
+error_reporting(0);
+ini_set('display_errors', 0);
+
+// Configurar headers primero
+header('Content-Type: application/json; charset=utf-8');
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: GET, POST');
+header('Access-Control-Allow-Headers: Content-Type');
+
+// Iniciar buffer de salida para capturar cualquier output no deseado
+ob_start();
+
+try {
+    // Verificar que el autoload existe (primero en directorio local, luego en votaciones)
+    $autoloadPaths = [
+        __DIR__ . '/vendor/autoload.php',
+        __DIR__ . '/../votaciones/vendor/autoload.php'
+    ];
+    
+    $autoloadPath = null;
+    foreach ($autoloadPaths as $path) {
+        if (file_exists($path)) {
+            $autoloadPath = $path;
+            break;
+        }
+    }
+    
+    if (!$autoloadPath) {
+        throw new Exception('No se encontró el autoload de Composer. Por favor ejecuta: composer install');
+    }
+    
+    require_once $autoloadPath;
+} catch (Exception $e) {
+    ob_end_clean();
+    echo json_encode(['error' => 'Error al cargar dependencias: ' . $e->getMessage()]);
+    exit;
+}
+
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+
+$excelFile = __DIR__ . '/censo-privado/sorteo.xlsx';
+$backupDir = __DIR__ . '/censo-privado/backups';
+
+// Crear directorio de backups si no existe
+if (!file_exists($backupDir)) {
+    mkdir($backupDir, 0777, true);
+}
+
+// Función para crear backup
+function createBackup($file, $backupDir) {
+    $timestamp = date('Y-m-d_His');
+    $backupFile = $backupDir . '/sorteo_' . $timestamp . '.xlsx';
+    copy($file, $backupFile);
+    return $backupFile;
+}
+
+// Función auxiliar para buscar hoja ignorando mayúsculas/minúsculas
+function getSheetByNameCaseInsensitive($spreadsheet, $sheetName) {
+    // Primero intentar obtener la hoja con el nombre exacto
+    $sheet = $spreadsheet->getSheetByName($sheetName);
+    if ($sheet) {
+        return $sheet;
+    }
+    
+    // Si no existe, buscar ignorando mayúsculas
+    foreach ($spreadsheet->getAllSheets() as $sheet) {
+        if (strcasecmp($sheet->getTitle(), $sheetName) === 0) {
+            return $sheet;
+        }
+    }
+    
+    return null;
+}
+
+// Función para leer premios desde la hoja "regalos"
+function getPrizes($spreadsheet) {
+    try {
+        $sheet = getSheetByNameCaseInsensitive($spreadsheet, 'regalos');
+        if (!$sheet) {
+            throw new Exception('No se encontró la hoja "regalos"');
+        }
+
+        $prizes = [];
+        $highestRow = $sheet->getHighestRow();
+        
+        // Empezar desde la fila 1 (los datos empiezan directamente sin encabezados)
+        for ($row = 1; $row <= $highestRow; $row++) {
+            $title = $sheet->getCell('A' . $row)->getValue();
+            $image = $sheet->getCell('B' . $row)->getValue();
+            
+            // Solo agregar si ambos campos tienen valor
+            if (!empty($title) && !empty($image)) {
+                // Normalizar nombre de imagen a minúsculas para evitar problemas de case-sensitive
+                $image = strtolower(trim($image));
+                
+                $prizes[] = [
+                    'title' => trim($title),
+                    'image' => $image
+                ];
+            }
+        }
+        
+        return $prizes;
+    } catch (Exception $e) {
+        throw new Exception('Error al leer premios: ' . $e->getMessage());
+    }
+}
+
+// Función para leer participantes desde la hoja "sorteo"
+function getParticipants($spreadsheet) {
+    try {
+        $sheet = getSheetByNameCaseInsensitive($spreadsheet, 'sorteo');
+        if (!$sheet) {
+            throw new Exception('No se encontró la hoja "sorteo"');
+        }
+
+        $participants = [];
+        $highestRow = $sheet->getHighestRow();
+        
+        // Empezar desde la fila 2 (asumiendo que la fila 1 tiene encabezados)
+        for ($row = 2; $row <= $highestRow; $row++) {
+            $department = $sheet->getCell('B' . $row)->getValue(); // Columna B "Unidad organizativa"
+            $name = $sheet->getCell('C' . $row)->getValue(); // Columna C "Nombre empleado"
+            $prize = $sheet->getCell('F' . $row)->getValue(); // Columna F para premios ya asignados
+            
+            // Solo agregar participantes que no tengan premio asignado
+            if (!empty($name) && empty($prize)) {
+                $participants[] = [
+                    'id' => $row,
+                    'name' => trim($name),
+                    'department' => trim($department)
+                ];
+            }
+        }
+        
+        return $participants;
+    } catch (Exception $e) {
+        throw new Exception('Error al leer participantes: ' . $e->getMessage());
+    }
+}
+
+// Función para guardar ganador en el Excel
+function saveWinner($spreadsheet, $participantId, $prizeTitle, $excelFile, $backupDir) {
+    try {
+        $sheet = getSheetByNameCaseInsensitive($spreadsheet, 'sorteo');
+        if (!$sheet) {
+            throw new Exception('No se encontró la hoja "sorteo"');
+        }
+
+        // Actualizar la columna F con el premio
+        $sheet->setCellValue('F' . $participantId, $prizeTitle);
+        
+        // Crear backup antes de guardar
+        createBackup($excelFile, $backupDir);
+        
+        // Guardar el archivo
+        $writer = new Xlsx($spreadsheet);
+        $writer->save($excelFile);
+        
+        return true;
+    } catch (Exception $e) {
+        throw new Exception('Error al guardar ganador: ' . $e->getMessage());
+    }
+}
+
+try {
+    // Verificar que el archivo existe
+    if (!file_exists($excelFile)) {
+        throw new Exception('No se encontró el archivo de sorteo');
+    }
+
+    // Cargar el archivo Excel
+    $spreadsheet = IOFactory::load($excelFile);
+
+    // Manejar peticiones POST (guardar ganador)
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $input = json_decode(file_get_contents('php://input'), true);
+        
+        if (!isset($input['participant_id']) || !isset($input['prize'])) {
+            throw new Exception('Datos incompletos');
+        }
+        
+        $participantId = intval($input['participant_id']);
+        $prizeTitle = $input['prize'];
+        
+        saveWinner($spreadsheet, $participantId, $prizeTitle, $excelFile, $backupDir);
+        
+        // Limpiar buffer y enviar respuesta
+        ob_end_clean();
+        echo json_encode([
+            'success' => true,
+            'message' => 'Ganador guardado correctamente'
+        ]);
+        exit;
+    }
+
+    // Manejar peticiones GET (obtener datos)
+    $prizes = getPrizes($spreadsheet);
+    $participants = getParticipants($spreadsheet);
+
+    // Limpiar buffer y enviar respuesta
+    ob_end_clean();
+    echo json_encode([
+        'prizes' => $prizes,
+        'participants' => $participants
+    ]);
+
+} catch (Exception $e) {
+    // Limpiar buffer en caso de error
+    ob_end_clean();
+    http_response_code(500);
+    echo json_encode([
+        'error' => $e->getMessage()
+    ]);
+}
+?>
