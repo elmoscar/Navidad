@@ -128,15 +128,17 @@ function getParticipants($spreadsheet) {
         // Empezar desde la fila 2 (asumiendo que la fila 1 tiene encabezados)
         for ($row = 2; $row <= $highestRow; $row++) {
             $department = $sheet->getCell('B' . $row)->getValue(); // Columna B "Unidad organizativa"
-            $name = $sheet->getCell('C' . $row)->getValue(); // Columna C "Nombre empleado"
-            $prize = $sheet->getCell('F' . $row)->getValue(); // Columna F para premios ya asignados
+            $company = $sheet->getCell('C' . $row)->getValue(); // Columna C "Sociedad"
+            $name = $sheet->getCell('E' . $row)->getValue(); // Columna E "Nombre empleado"
+            $prize = $sheet->getCell('H' . $row)->getValue(); // Columna H para premios ya asignados
             
             // Solo agregar participantes que no tengan premio asignado
             if (!empty($name) && empty($prize)) {
                 $participants[] = [
                     'id' => $row,
                     'name' => trim($name),
-                    'department' => trim($department)
+                    'department' => trim($department),
+                    'company' => trim($company)
                 ];
             }
         }
@@ -157,8 +159,8 @@ function saveWinner($spreadsheet, $participantId, $prizeTitle, $prizeRow, $excel
             throw new Exception('No se encontraron las hojas necesarias');
         }
 
-        // Actualizar la columna F con el premio en la hoja sorteo
-        $sorteoSheet->setCellValue('F' . $participantId, $prizeTitle);
+        // Actualizar la columna H con el premio en la hoja sorteo
+        $sorteoSheet->setCellValue('H' . $participantId, $prizeTitle);
         
         // Marcar el premio como entregado en la hoja regalos (columna D)
         $regalosSheet->setCellValue('D' . $prizeRow, 'entregado');
@@ -186,8 +188,8 @@ function resetPrize($spreadsheet, $participantId, $prizeRow, $excelFile, $backup
             throw new Exception('No se encontraron las hojas necesarias');
         }
 
-        // Limpiar la columna F del participante en la hoja sorteo
-        $sorteoSheet->setCellValue('F' . $participantId, '');
+        // Limpiar la columna H del participante en la hoja sorteo
+        $sorteoSheet->setCellValue('H' . $participantId, '');
         
         // Limpiar el estado entregado en la hoja regalos (columna D)
         $regalosSheet->setCellValue('D' . $prizeRow, '');

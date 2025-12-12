@@ -391,6 +391,12 @@
             margin-bottom: 10px;
         }
 
+        .winner-company {
+            color: #ffd700;
+            font-size: 1.1em;
+            margin-top: 5px;
+        }
+
         .winner-department {
             color: #cccccc;
             font-size: 1.2em;
@@ -464,6 +470,12 @@
             font-size: 1em;
         }
 
+        .history-company {
+            font-size: 0.85em;
+            color: #ffd700;
+            margin-top: 2px;
+        }
+
         .history-department {
             font-size: 0.9em;
             color: #cccccc;
@@ -492,6 +504,34 @@
         .reset-button:active {
             transform: translateY(0);
             box-shadow: 0 2px 10px rgba(255, 107, 107, 0.3);
+        }
+
+        .reset-all-button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .reset-all-button:hover {
+            background: linear-gradient(135deg, #b91c1c, #dc2626);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(220, 38, 38, 0.5);
+        }
+
+        .reset-all-button:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.4);
         }
 
         .loading {
@@ -917,6 +957,9 @@
                 <div class="history-list" id="history-list">
                     <!-- El historial se llenará dinámicamente -->
                 </div>
+                <button id="reset-all-button" class="reset-all-button" style="display: none;">
+                    🔄 Resetear Todos los Premios
+                </button>
             </div>
         </div>
     </div>
@@ -1050,6 +1093,7 @@
                     <div class="winner-info" id="winner-info" style="opacity: 0;">
                         <div class="winner-label">🎉 GANADOR/A 🎉</div>
                         <div class="winner-name" id="winner-name">-</div>
+                        <div class="winner-company" id="winner-company">-</div>
                         <div class="winner-department" id="winner-department">-</div>
                     </div>
                 </div>
@@ -1116,6 +1160,7 @@
                 // Mostrar información del ganador
                 const winnerInfo = document.getElementById('winner-info');
                 document.getElementById('winner-name').textContent = winner.name;
+                document.getElementById('winner-company').textContent = winner.company;
                 document.getElementById('winner-department').textContent = winner.department;
                 winnerInfo.style.opacity = '1';
                 winnerInfo.style.transition = 'opacity 1s ease';
@@ -1211,6 +1256,9 @@
                     // Recargar datos para obtener el premio disponible de nuevo
                     await loadData();
                     
+                    // Actualizar visibilidad del botón de resetear todos
+                    updateResetAllButton();
+                    
                     alert('Premio reseteado. Ahora está disponible para sortear nuevamente.');
                 } else {
                     alert('Error al resetear el premio: ' + (result.error || 'Error desconocido'));
@@ -1233,6 +1281,7 @@
                 <div class="history-item-info">
                     <div class="history-prize-title">${prize.title}</div>
                     <div class="history-winner">${winner.name}</div>
+                    <div class="history-company">${winner.company}</div>
                     <div class="history-department">${winner.department}</div>
                     <button class="reset-button" onclick="resetPrize(${winner.id}, ${prize.row}, this.parentElement.parentElement)">
                         🔄 Volver a sortear
@@ -1240,7 +1289,89 @@
                 </div>
             `;
             historyList.insertBefore(historyItem, historyList.firstChild);
+            
+            // Mostrar el botón de resetear todos si hay premios en el historial
+            updateResetAllButton();
         }
+
+        // Actualizar visibilidad del botón de resetear todos
+        function updateResetAllButton() {
+            const historyList = document.getElementById('history-list');
+            const resetAllButton = document.getElementById('reset-all-button');
+            const hasItems = historyList.children.length > 0;
+            resetAllButton.style.display = hasItems ? 'block' : 'none';
+        }
+
+        // Resetear todos los premios
+        async function resetAllPrizes() {
+            if (!confirm('¿Estás seguro de que quieres resetear TODOS los premios? Esta acción no se puede deshacer.')) {
+                return;
+            }
+
+            const historyList = document.getElementById('history-list');
+            const historyItems = Array.from(historyList.children);
+            
+            if (historyItems.length === 0) {
+                alert('No hay premios para resetear');
+                return;
+            }
+
+            // Deshabilitar el botón mientras se procesa
+            const resetAllButton = document.getElementById('reset-all-button');
+            const originalText = resetAllButton.textContent;
+            resetAllButton.disabled = true;
+            resetAllButton.textContent = '⏳ Reseteando...';
+
+            try {
+                // Resetear cada premio
+                for (const item of historyItems) {
+                    const participantId = parseInt(item.getAttribute('data-participant-id'));
+                    const prizeRow = parseInt(item.getAttribute('data-prize-row'));
+                    
+                    const response = await fetch('sorteo.php', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            action: 'reset',
+                            participantId: participantId,
+                            prizeRow: prizeRow
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Error al resetear premio');
+                    }
+                }
+
+                // Limpiar el historial visual
+                historyList.innerHTML = '';
+                
+                // Recargar los datos
+                await loadData();
+                
+                // Resetear el índice de premios
+                currentPrizeIndex = 0;
+                winners = [];
+                
+                // Limpiar la visualización del premio actual
+                document.getElementById('current-prize').innerHTML = '<p style="color: white; font-size: 1.5em;">Presiona "Iniciar Sorteo" para comenzar</p>';
+                
+                alert('✅ Todos los premios han sido reseteados correctamente');
+                
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ Error al resetear los premios: ' + error.message);
+            } finally {
+                resetAllButton.disabled = false;
+                resetAllButton.textContent = originalText;
+                updateResetAllButton();
+            }
+        }
+
+        // Añadir event listener al botón de resetear todos
+        document.getElementById('reset-all-button').addEventListener('click', resetAllPrizes);
 
         // Inicializar
         createSnowflakes();
