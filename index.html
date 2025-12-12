@@ -308,6 +308,14 @@
             display: block;
         }
 
+        .prize-video {
+            width: 100%;
+            height: 500px;
+            object-fit: cover;
+            border-radius: 15px;
+            display: block;
+        }
+
         .prize-title {
             background: rgba(0, 0, 0, 0.8);
             color: #ffd700;
@@ -1016,11 +1024,23 @@
             const prize = prizes[currentPrizeIndex];
             const currentPrizeDiv = document.getElementById('current-prize');
             
+            // Determinar si hay video o solo imagen
+            const hasVideo = prize.video && prize.video.trim() !== '';
+            
+            let mediaElement = '';
+            if (hasVideo) {
+                // Si hay video, usarlo
+                mediaElement = `<video id="prize-media" src="img/${prize.video}" class="prize-video" muted autoplay playsinline></video>`;
+            } else {
+                // Si no hay video, usar imagen
+                mediaElement = `<img id="prize-media" src="img/${prize.image}" alt="${prize.title}" class="prize-image">`;
+            }
+            
             currentPrizeDiv.innerHTML = `
                 <div class="prize-display">
                     <div class="prize-image-container">
                         <div style="position: relative; width: 100%; max-width: 400px;">
-                            <img src="img/${prize.image}" alt="${prize.title}" class="prize-image">
+                            ${mediaElement}
                             <div class="dice-container">
                                 <div class="dice" id="dice">0</div>
                             </div>
@@ -1035,8 +1055,24 @@
                 </div>
             `;
 
-            // Animar el dado
-            animateDice();
+            // Si hay video, esperar a que termine para animar el dado
+            if (hasVideo) {
+                const videoElement = document.getElementById('prize-media');
+                videoElement.addEventListener('ended', () => {
+                    animateDice();
+                });
+                
+                // Fallback: si el video falla al cargar, iniciar el dado después de 2 segundos
+                videoElement.addEventListener('error', () => {
+                    console.error('Error al cargar el video, usando fallback');
+                    setTimeout(() => {
+                        animateDice();
+                    }, 2000);
+                });
+            } else {
+                // Si no hay video, animar el dado inmediatamente
+                animateDice();
+            }
         }
 
         // Animar dado y seleccionar ganador

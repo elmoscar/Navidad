@@ -90,17 +90,20 @@ function getPrizes($spreadsheet) {
         for ($row = 1; $row <= $highestRow; $row++) {
             $title = $sheet->getCell('A' . $row)->getValue();
             $image = $sheet->getCell('B' . $row)->getValue();
-            $delivered = $sheet->getCell('C' . $row)->getValue(); // Columna C para estado "entregado"
+            $video = $sheet->getCell('C' . $row)->getValue(); // Columna C para video
+            $delivered = $sheet->getCell('D' . $row)->getValue(); // Columna D para estado "entregado"
             
             // Solo agregar si ambos campos tienen valor y NO está marcado como entregado
             if (!empty($title) && !empty($image) && strtolower(trim($delivered)) !== 'entregado') {
                 // Normalizar nombre de imagen a minúsculas para evitar problemas de case-sensitive
                 $image = strtolower(trim($image));
+                $video = !empty($video) ? strtolower(trim($video)) : null;
                 
                 $prizes[] = [
                     'row' => $row,
                     'title' => trim($title),
-                    'image' => $image
+                    'image' => $image,
+                    'video' => $video
                 ];
             }
         }
@@ -157,8 +160,8 @@ function saveWinner($spreadsheet, $participantId, $prizeTitle, $prizeRow, $excel
         // Actualizar la columna F con el premio en la hoja sorteo
         $sorteoSheet->setCellValue('F' . $participantId, $prizeTitle);
         
-        // Marcar el premio como entregado en la hoja regalos (columna C)
-        $regalosSheet->setCellValue('C' . $prizeRow, 'entregado');
+        // Marcar el premio como entregado en la hoja regalos (columna D)
+        $regalosSheet->setCellValue('D' . $prizeRow, 'entregado');
         
         // Crear backup antes de guardar
         createBackup($excelFile, $backupDir);
@@ -186,8 +189,8 @@ function resetPrize($spreadsheet, $participantId, $prizeRow, $excelFile, $backup
         // Limpiar la columna F del participante en la hoja sorteo
         $sorteoSheet->setCellValue('F' . $participantId, '');
         
-        // Limpiar el estado entregado en la hoja regalos (columna C)
-        $regalosSheet->setCellValue('C' . $prizeRow, '');
+        // Limpiar el estado entregado en la hoja regalos (columna D)
+        $regalosSheet->setCellValue('D' . $prizeRow, '');
         
         // Crear backup antes de guardar
         createBackup($excelFile, $backupDir);
