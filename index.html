@@ -39,12 +39,10 @@
         /* Pantalla de bienvenida */
         #welcome-screen {
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
             min-height: 100vh;
-            padding: 20px;
-            text-align: center;
+            padding: 40px 20px;
             position: relative;
             z-index: 10;
         }
@@ -53,21 +51,53 @@
             display: none;
         }
 
-        /* Header con logo y título en línea */
-        .header-container {
+        /* Contenedor principal de dos columnas */
+        .main-content {
             display: flex;
+            align-items: stretch;
+            justify-content: center;
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: fadeIn 1.5s ease;
+        }
+
+        /* Columna izquierda - Carrusel */
+        .left-column {
+            flex: 0 0 auto;
+        }
+
+        /* Columna derecha - Logo, título, botón */
+        .right-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             gap: 30px;
-            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+        }
+
+        /* Header con logo y título en línea */
+        .header-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
             animation: fadeInDown 1s ease;
-            flex-wrap: wrap;
+            text-align: center;
         }
 
         .logo {
-            max-width: 150px;
+            max-width: 200px;
             height: auto;
             filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.5));
+            animation: fadeInDown 1s ease;
         }
 
         h1 {
@@ -81,32 +111,20 @@
         .subtitle {
             color: #ffd700;
             font-size: 1.3em;
-            margin-bottom: 30px;
+            margin: 0;
             animation: fadeInUp 1.2s ease;
-        }
-
-        /* Contenedor principal de dos columnas */
-        .main-content {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 60px;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-            animation: fadeIn 1.5s ease;
+            text-align: center;
+            line-height: 1.6;
         }
 
         /* Slider de premios */
         .prizes-slider {
-            width: 100%;
-            max-width: 500px;
+            width: 500px;
             height: 600px;
             position: relative;
             overflow: hidden;
             border-radius: 20px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-            flex-shrink: 0;
         }
 
         /* Contenedor del botón */
@@ -115,6 +133,7 @@
             flex-direction: column;
             align-items: center;
             gap: 20px;
+            width: 100%;
         }
 
         .slider-container {
@@ -442,6 +461,31 @@
             color: #cccccc;
         }
 
+        .reset-button {
+            margin-top: 10px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #ff6b6b, #ff8787);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .reset-button:hover {
+            background: linear-gradient(135deg, #ff5252, #ff6b6b);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .reset-button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 10px rgba(255, 107, 107, 0.3);
+        }
+
         .loading {
             text-align: center;
             color: white;
@@ -480,17 +524,21 @@
         /* Responsive */
         @media (max-width: 1200px) {
             .main-content {
-                gap: 40px;
+                gap: 30px;
             }
 
             .prizes-slider {
-                max-width: 450px;
+                width: 450px;
                 height: 550px;
             }
 
             .slide {
                 min-height: 550px;
                 height: 550px;
+            }
+
+            .right-column {
+                padding: 30px;
             }
 
             .history-list {
@@ -505,6 +553,17 @@
                 align-items: center;
             }
 
+            .left-column {
+                width: 100%;
+                display: flex;
+                justify-content: center;
+            }
+
+            .right-column {
+                width: 100%;
+                max-width: 600px;
+            }
+
             h1 {
                 font-size: 2.2em;
             }
@@ -514,9 +573,8 @@
             }
 
             .prizes-slider {
-                max-width: 450px;
+                width: 450px;
                 height: 550px;
-                margin: 0 auto;
             }
 
             .slide {
@@ -524,12 +582,8 @@
                 height: 550px;
             }
 
-            .header-container {
-                gap: 20px;
-            }
-
             .logo {
-                max-width: 130px;
+                max-width: 180px;
             }
 
             .button-container {
@@ -550,13 +604,12 @@
         }
 
         @media (max-width: 768px) {
-            .header-container {
-                flex-direction: column;
-                gap: 15px;
+            .right-column {
+                padding: 25px;
             }
 
             .logo {
-                max-width: 100px;
+                max-width: 140px;
             }
 
             h1 {
@@ -566,12 +619,12 @@
 
             .subtitle {
                 font-size: 1em;
-                padding: 0 20px;
-                text-align: center;
+                padding: 0 10px;
             }
 
             .prizes-slider {
-                max-width: 90%;
+                width: 90%;
+                max-width: 400px;
                 height: 450px;
             }
 
@@ -625,6 +678,11 @@
                 padding: 12px;
             }
 
+            .reset-button {
+                width: 100%;
+                margin-top: 12px;
+            }
+
             .history-item img {
                 width: 100px;
                 height: 100px;
@@ -653,6 +711,10 @@
         }
 
         @media (max-width: 480px) {
+            .right-column {
+                padding: 20px;
+            }
+
             h1 {
                 font-size: 1.5em;
             }
@@ -662,7 +724,8 @@
             }
 
             .prizes-slider {
-                max-width: 95%;
+                width: 95%;
+                max-width: 100%;
                 height: 400px;
             }
 
@@ -684,6 +747,7 @@
             .start-button {
                 padding: 12px 30px;
                 font-size: 1.1em;
+                width: 100%;
             }
 
             .winner-label {
@@ -697,6 +761,10 @@
 
             .winner-department {
                 font-size: 0.9em;
+            }
+
+            .logo {
+                max-width: 120px;
             }
 
             .history-title {
@@ -735,6 +803,10 @@
         }
 
         @media (max-width: 360px) {
+            .right-column {
+                padding: 15px;
+            }
+
             h1 {
                 font-size: 1.3em;
             }
@@ -744,6 +816,7 @@
             }
 
             .prizes-slider {
+                width: 100%;
                 height: 350px;
             }
 
@@ -791,32 +864,35 @@
 
     <!-- Pantalla de bienvenida -->
     <div id="welcome-screen">
-        <!-- Header con logo y título en línea -->
-        <div class="header-container">
-            <img src="img/UE_2_color.png" alt="Unidad Editorial" class="logo">
-            <h1>🎄 Sorteo Navideño 🎁</h1>
-        </div>
-        
-        <p class="subtitle">¡Felices Fiestas a todos!</p>
-        
         <!-- Contenedor principal de dos columnas -->
         <div class="main-content">
             <!-- Columna izquierda: Carrusel de premios -->
-            <div class="prizes-slider">
-                <div class="slider-container" id="slider-container">
-                    <!-- Los slides se cargarán dinámicamente -->
-                </div>
-                <div class="slider-controls">
-                    <button class="slider-btn" onclick="prevSlide()" title="Anterior">▲</button>
-                    <button class="slider-btn" onclick="nextSlide()" title="Siguiente">▼</button>
+            <div class="left-column">
+                <div class="prizes-slider">
+                    <div class="slider-container" id="slider-container">
+                        <!-- Los slides se cargarán dinámicamente -->
+                    </div>
+                    <div class="slider-controls">
+                        <button class="slider-btn" onclick="prevSlide()" title="Anterior">▲</button>
+                        <button class="slider-btn" onclick="nextSlide()" title="Siguiente">▼</button>
+                    </div>
                 </div>
             </div>
             
-            <!-- Columna derecha: Botón de comenzar -->
-            <div class="button-container">
-                <button class="start-button" onclick="startRaffle()">
-                    🎲 Comenzar Sorteo 🎲
-                </button>
+            <!-- Columna derecha: Logo, título y botón -->
+            <div class="right-column">
+                <div class="header-container">
+                    <img src="img/UE_2_color.png" alt="Unidad Editorial" class="logo">
+                    <h1>🎄 Sorteo Navideño 🎁</h1>
+                </div>
+                
+                <p class="subtitle">¡Descubre qué premios navideños te esperan este año!<br>Buena suerte a todos 🎅</p>
+                
+                <div class="button-container">
+                    <button class="start-button" onclick="startRaffle()">
+                        🎲 Comenzar Sorteo 🎲
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -1012,7 +1088,7 @@
                 winners.push(winner.id);
                 
                 // Guardar en el servidor
-                saveWinner(winner.id, prize.title);
+                saveWinner(winner.id, prize.title, prize.row);
 
                 // Agregar al historial
                 setTimeout(() => {
@@ -1028,7 +1104,7 @@
         }
 
         // Guardar ganador en el servidor
-        async function saveWinner(participantId, prizeTitle) {
+        async function saveWinner(participantId, prizeTitle, prizeRow) {
             try {
                 const response = await fetch('sorteo.php', {
                     method: 'POST',
@@ -1037,7 +1113,8 @@
                     },
                     body: JSON.stringify({
                         participant_id: participantId,
-                        prize: prizeTitle
+                        prize: prizeTitle,
+                        prize_row: prizeRow
                     })
                 });
                 
@@ -1060,17 +1137,70 @@
             }
         }
 
+        // Resetear un premio (volver a sortear)
+        async function resetPrize(participantId, prizeRow, historyElement) {
+            if (!confirm('¿Estás seguro de que quieres volver a sortear este premio?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('sorteo.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        action: 'reset',
+                        participant_id: participantId,
+                        prize_row: prizeRow
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Error HTTP: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Eliminar del historial visual
+                    historyElement.remove();
+                    
+                    // Eliminar de la lista de ganadores
+                    const index = winners.indexOf(participantId);
+                    if (index > -1) {
+                        winners.splice(index, 1);
+                    }
+                    
+                    // Recargar datos para obtener el premio disponible de nuevo
+                    await loadData();
+                    
+                    alert('Premio reseteado. Ahora está disponible para sortear nuevamente.');
+                } else {
+                    alert('Error al resetear el premio: ' + (result.error || 'Error desconocido'));
+                }
+            } catch (error) {
+                console.error('Error al resetear premio:', error);
+                alert('Error al resetear el premio: ' + error.message);
+            }
+        }
+
         // Agregar al historial
         function addToHistory(prize, winner) {
             const historyList = document.getElementById('history-list');
             const historyItem = document.createElement('div');
             historyItem.className = 'history-item';
+            historyItem.setAttribute('data-participant-id', winner.id);
+            historyItem.setAttribute('data-prize-row', prize.row);
             historyItem.innerHTML = `
                 <img src="img/${prize.image}" alt="${prize.title}">
                 <div class="history-item-info">
                     <div class="history-prize-title">${prize.title}</div>
                     <div class="history-winner">${winner.name}</div>
                     <div class="history-department">${winner.department}</div>
+                    <button class="reset-button" onclick="resetPrize(${winner.id}, ${prize.row}, this.parentElement.parentElement)">
+                        🔄 Volver a sortear
+                    </button>
                 </div>
             `;
             historyList.insertBefore(historyItem, historyList.firstChild);

@@ -90,13 +90,15 @@ function getPrizes($spreadsheet) {
         for ($row = 1; $row <= $highestRow; $row++) {
             $title = $sheet->getCell('A' . $row)->getValue();
             $image = $sheet->getCell('B' . $row)->getValue();
+            $delivered = $sheet->getCell('C' . $row)->getValue(); // Columna C para estado "entregado"
             
-            // Solo agregar si ambos campos tienen valor
-            if (!empty($title) && !empty($image)) {
+            // Solo agregar si ambos campos tienen valor y NO está marcado como entregado
+            if (!empty($title) && !empty($image) && strtolower(trim($delivered)) !== 'entregado') {
                 // Normalizar nombre de imagen a minúsculas para evitar problemas de case-sensitive
                 $image = strtolower(trim($image));
                 
                 $prizes[] = [
+                    'row' => $row,
                     'title' => trim($title),
                     'image' => $image
                 ];
@@ -143,15 +145,20 @@ function getParticipants($spreadsheet) {
 }
 
 // Función para guardar ganador en el Excel
-function saveWinner($spreadsheet, $participantId, $prizeTitle, $excelFile, $backupDir) {
+function saveWinner($spreadsheet, $participantId, $prizeTitle, $prizeRow, $excelFile, $backupDir) {
     try {
-        $sheet = getSheetByNameCaseInsensitive($spreadsheet, 'sorteo');
-        if (!$sheet) {
-            throw new Exception('No se encontró la hoja "sorteo"');
+        $sorteoSheet = getSheetByNameCaseInsensitive($spreadsheet, 'sorteo');
+        $regalosSheet = getSheetByNameCaseInsensitive($spreadsheet, 'regalos');
+        
+        if (!$sorteoSheet || !$regalosSheet) {
+            throw new Exception('No se encontraron las hojas necesarias');
         }
 
-        // Actualizar la columna F con el premio
-        $sheet->setCellValue('F' . $participantId, $prizeTitle);
+        // Actualizar la columna F con el premio en la hoja sorteo
+        $sorteoSheet->setCellValue('F' . $participantId, $prizeTitle);
+        
+        // Marcar el premio como entregado en la hoja regalos (columna C)
+        $regalosSheet->setCellValue('C' . $prizeRow, 'entregado');
         
         // Crear backup antes de guardar
         createBackup($excelFile, $backupDir);
@@ -166,6 +173,35 @@ function saveWinner($spreadsheet, $participantId, $prizeTitle, $excelFile, $back
     }
 }
 
+// Función para resetear un premio (volver a sortear)
+function resetPrize($spreadsheet, $participantId, $prizeRow, $excelFile, $backupDir) {
+    try {
+        $sorteoSheet = getSheetByNameCaseInsensitive($spreadsheet, 'sorteo');
+        $regalosSheet = getSheetByNameCaseInsensitive($spreadsheet, 'regalos');
+        
+        if (!$sorteoSheet || !$regalosSheet) {
+            throw new Exception('No se encontraron las hojas necesarias');
+        }
+
+        // Limpiar la columna F del participante en la hoja sorteo
+        $sorteoSheet->setCellValue('F' . $participantId, '');
+        
+        // Limpiar el estado entregado en la hoja regalos (columna C)
+        $regalosSheet->setCellValue('C' . $prizeRow, '');
+        
+        // Crear backup antes de guardar
+        createBackup($excelFile, $backupDir);
+        
+        // Guardar el archivo
+        $writer = new Xlsx($spreadsheet);
+        $writer->save($excelFile);
+        
+        return true;
+    } catch (Exception $e) {
+        throw new Exception('Error al resetear premio: ' . $e->getMessage());
+    }
+}
+
 try {
     // Verificar que el archivo existe
     if (!file_exists($excelFile)) {
@@ -175,18 +211,40 @@ try {
     // Cargar el archivo Excel
     $spreadsheet = IOFactory::load($excelFile);
 
-    // Manejar peticiones POST (guardar ganador)
+    // Manejar peticiones POST (guardar ganador o resetear)
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $input = json_decode(file_get_contents('php://input'), true);
         
-        if (!isset($input['participant_id']) || !isset($input['prize'])) {
+        // Manejar reset de premio
+        if (isset($input['action']) && $input['action'] === 'reset') {
+            if (!isset($input['participant_id']) || !isset($input['prize_row'])) {
+                throw new Exception('Datos incompletos para reset');
+            }
+            
+            $participantId = intval($input['participant_id']);
+            $prizeRow = intval($input['prize_row']);
+            
+            resetPrize($spreadsheet, $participantId, $prizeRow, $excelFile, $backupDir);
+            
+            // Limpiar buffer y enviar respuesta
+            ob_end_clean();
+            echo json_encode([
+                'success' => true,
+                'message' => 'Premio reseteado correctamente'
+            ]);
+            exit;
+        }
+        
+        // Manejar guardado de ganador
+        if (!isset($input['participant_id']) || !isset($input['prize']) || !isset($input['prize_row'])) {
             throw new Exception('Datos incompletos');
         }
         
         $participantId = intval($input['participant_id']);
         $prizeTitle = $input['prize'];
+        $prizeRow = intval($input['prize_row']);
         
-        saveWinner($spreadsheet, $participantId, $prizeTitle, $excelFile, $backupDir);
+        saveWinner($spreadsheet, $participantId, $prizeTitle, $prizeRow, $excelFile, $backupDir);
         
         // Limpiar buffer y enviar respuesta
         ob_end_clean();
