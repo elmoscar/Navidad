@@ -127,6 +127,50 @@
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
         }
 
+        /* Slider de premios en pantalla de sorteo */
+        .raffle-prizes-slider {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+        }
+
+        .raffle-slider-container {
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.5s ease;
+            height: 100%;
+        }
+
+        .raffle-slide {
+            min-height: 250px;
+            height: 250px;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .raffle-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .raffle-slide-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 10px;
+            font-size: 0.9em;
+            text-align: center;
+        }
+
         /* Contenedor del botón */
         .button-container {
             display: flex;
@@ -271,49 +315,128 @@
         }
 
         .raffle-container {
-            max-width: 1200px;
-            margin: 0 auto;
+            display: flex;
+            gap: 15px;
+            max-width: 100%;
+            height: calc(100vh - 40px);
+            padding: 20px;
+        }
+
+        .raffle-left-column {
+            flex: 0 0 280px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.5s ease;
+        }
+
+        .raffle-left-column.hidden {
+            flex: 0 0 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+
+        .raffle-center-column {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            min-width: 0;
+            transition: all 0.5s ease;
+        }
+
+        .raffle-center-column.hidden {
+            flex: 0 0 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+
+        .raffle-right-column {
+            flex: 0 0 400px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.5s ease;
+        }
+
+        .raffle-right-column.full-width {
+            flex: 1;
         }
 
         .current-prize {
             background: rgba(255, 255, 255, 0.1);
             backdrop-filter: blur(10px);
             border-radius: 20px;
-            padding: 30px;
-            margin-bottom: 30px;
+            padding: 20px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
             position: relative;
+            width: 100%;
+            height: 100%;
+            max-height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
         }
 
         .prize-display {
             display: flex;
-            align-items: center;
+            flex-direction: row;
+            align-items: stretch;
             gap: 30px;
+            height: 100%;
+            width: 100%;
+        }
+
+        .prize-left-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .prize-right-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            flex: 0 0 350px;
+            justify-content: flex-start;
         }
 
         .prize-image-container {
-            flex: 1;
             position: relative;
             display: flex;
-            flex-direction: column;
             align-items: center;
-            gap: 20px;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        .prize-title-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
         }
 
         .prize-image {
             width: 100%;
-            height: 300px;
-            object-fit: cover;
+            max-width: 700px;
+            max-height: 400px;
+            object-fit: contain;
             border-radius: 15px;
             display: block;
+            margin: 0 auto;
         }
 
         .prize-video {
             width: 100%;
-            height: 500px;
-            object-fit: cover;
+            max-width: 700px;
+            max-height: 450px;
+            object-fit: contain;
             border-radius: 15px;
             display: block;
+            margin: 0 auto;
         }
 
         .prize-title {
@@ -324,8 +447,8 @@
             font-size: 1.3em;
             font-weight: bold;
             text-align: center;
-            max-width: 400px;
             width: 100%;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
         }
 
         .dice-container {
@@ -374,8 +497,15 @@
         }
 
         .winner-info {
-            flex: 1;
-            text-align: left;
+            width: 100%;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 10px;
         }
 
         .winner-label {
@@ -408,32 +538,100 @@
             backdrop-filter: blur(10px);
             border-radius: 20px;
             padding: 20px;
-            margin-top: 30px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
         }
 
         .history-title {
             color: white;
-            font-size: 1.8em;
-            margin-bottom: 20px;
+            font-size: 1.3em;
+            margin-bottom: 10px;
             text-align: center;
         }
 
         .history-list {
             display: flex;
             flex-direction: column;
-            gap: 15px;
-            max-height: 80vh;
+            gap: 10px;
+            overflow-x: hidden;
             overflow-y: auto;
+            flex: 1;
+            padding-right: 10px;
+            transition: all 0.5s ease;
+        }
+
+        .raffle-right-column.full-width .history-list {
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            overflow-x: hidden;
+            gap: 0;
         }
 
         .history-item {
             background: rgba(255, 255, 255, 0.1);
             border-radius: 10px;
-            padding: 15px;
+            padding: 12px;
             display: flex;
+            flex-direction: row;
             align-items: center;
-            gap: 15px;
+            gap: 12px;
             animation: slideDown 0.5s ease;
+            text-align: left;
+            min-width: auto;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .raffle-right-column.full-width .history-item {
+            min-width: auto;
+            padding: 20px;
+            flex-direction: row;
+            justify-content: flex-start;
+            text-align: left;
+            gap: 20px;
+            width: 100%;
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+
+        .raffle-right-column.full-width .history-item img {
+            width: 120px;
+            height: 120px;
+            flex-shrink: 0;
+        }
+
+        .raffle-right-column.full-width .history-item-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .raffle-right-column.full-width .history-prize-title {
+            font-size: 1.3em;
+        }
+
+        .raffle-right-column.full-width .history-winner {
+            font-size: 1.2em;
+        }
+
+        .raffle-right-column.full-width .history-company {
+            font-size: 1em;
+        }
+
+        .raffle-right-column.full-width .history-department {
+            font-size: 1.1em;
+        }
+
+        .raffle-right-column.full-width .reset-button {
+            max-width: 200px;
+            padding: 8px 15px;
+            font-size: 0.9em;
+            margin-top: 10px;
         }
 
         @keyframes slideDown {
@@ -447,52 +645,66 @@
             }
         }
 
+        @keyframes slideLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
         .history-item img {
-            width: 80px;
-            height: 80px;
+            width: 60px;
+            height: 60px;
             object-fit: cover;
             border-radius: 8px;
+            flex-shrink: 0;
         }
 
         .history-item-info {
-            flex: 1;
+            width: 100%;
             color: white;
+            flex: 1;
         }
 
         .history-prize-title {
             font-weight: bold;
-            font-size: 1.1em;
+            font-size: 0.9em;
             color: #ffd700;
-            margin-bottom: 5px;
+            margin-bottom: 3px;
         }
 
         .history-winner {
-            font-size: 1em;
+            font-size: 0.85em;
         }
 
         .history-company {
-            font-size: 0.85em;
+            font-size: 0.75em;
             color: #ffd700;
             margin-top: 2px;
         }
 
         .history-department {
-            font-size: 0.9em;
+            font-size: 0.8em;
             color: #cccccc;
         }
 
         .reset-button {
-            margin-top: 10px;
-            padding: 8px 16px;
+            margin-top: 6px;
+            padding: 5px 10px;
             background: linear-gradient(135deg, #ff6b6b, #ff8787);
             color: white;
             border: none;
-            border-radius: 8px;
-            font-size: 0.9em;
+            border-radius: 5px;
+            font-size: 0.75em;
             font-weight: bold;
             cursor: pointer;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+            box-shadow: 0 2px 8px rgba(255, 107, 107, 0.3);
+            width: 100%;
         }
 
         .reset-button:hover {
@@ -508,19 +720,19 @@
 
         .reset-all-button {
             width: 100%;
-            margin-top: 20px;
-            padding: 15px 20px;
+            margin-top: 10px;
+            padding: 10px 15px;
             background: linear-gradient(135deg, #dc2626, #ef4444);
             color: white;
             border: none;
-            border-radius: 12px;
-            font-size: 1.1em;
+            border-radius: 10px;
+            font-size: 0.9em;
             font-weight: bold;
             cursor: pointer;
             transition: all 0.3s ease;
-            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.4);
+            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.4);
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.5px;
         }
 
         .reset-all-button:hover {
@@ -954,18 +1166,33 @@
     <!-- Pantalla de sorteo -->
     <div id="raffle-screen">
         <div class="raffle-container">
-            <div class="current-prize" id="current-prize">
-                <!-- El premio actual se mostrará aquí -->
-            </div>
-            
-            <div class="prizes-history">
-                <h2 class="history-title">🏆 Premios Entregados 🏆</h2>
-                <div class="history-list" id="history-list">
-                    <!-- El historial se llenará dinámicamente -->
+            <!-- Columna izquierda: Slider de premios -->
+            <div class="raffle-left-column">
+                <div class="raffle-prizes-slider">
+                    <div class="raffle-slider-container" id="raffle-slider-container">
+                        <!-- Los slides se cargarán dinámicamente -->
+                    </div>
                 </div>
-                <button id="reset-all-button" class="reset-all-button" style="display: none;">
-                    🔄 Resetear Todos los Premios
-                </button>
+            </div>
+
+            <!-- Columna central: Premio actual y ganador -->
+            <div class="raffle-center-column">
+                <div class="current-prize" id="current-prize">
+                    <!-- El premio actual se mostrará aquí -->
+                </div>
+            </div>
+
+            <!-- Columna derecha: Historial de ganadores -->
+            <div class="raffle-right-column">
+                <div class="prizes-history">
+                    <h2 class="history-title">🏆 Ganadores 🏆</h2>
+                    <div class="history-list" id="history-list">
+                        <!-- El historial se llenará dinámicamente -->
+                    </div>
+                    <button id="reset-all-button" class="reset-all-button" style="display: none;">
+                        🔄 Resetear Todos
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -1041,6 +1268,22 @@
             });
         }
 
+        // Mostrar slider de premios en pantalla de sorteo
+        function displayRaffleSlider() {
+            const container = document.getElementById('raffle-slider-container');
+            container.innerHTML = '';
+            
+            prizes.forEach((prize, index) => {
+                const slide = document.createElement('div');
+                slide.className = 'raffle-slide';
+                slide.innerHTML = `
+                    <img src="img/${prize.image}" alt="${prize.title}">
+                    <div class="raffle-slide-caption">${prize.title}</div>
+                `;
+                container.appendChild(slide);
+            });
+        }
+
         function nextSlide() {
             currentSlide = (currentSlide + 1) % prizes.length;
             updateSlider();
@@ -1056,6 +1299,11 @@
             container.style.transform = `translateY(-${currentSlide * 600}px)`;
         }
 
+        function updateRaffleSlider() {
+            const container = document.getElementById('raffle-slider-container');
+            container.style.transform = `translateY(-${currentPrizeIndex * 250}px)`;
+        }
+
         // Iniciar sorteo
         function startRaffle() {
             // Detener el sonido ho-ho-ho
@@ -1063,15 +1311,66 @@
             
             document.getElementById('welcome-screen').classList.add('hidden');
             document.getElementById('raffle-screen').classList.add('active');
+            
+            // Mostrar slider de premios en pantalla de sorteo
+            displayRaffleSlider();
+            
             drawNextPrize();
+        }
+
+        // Variable para controlar el scroll automático
+        let autoScrollInterval = null;
+
+        // Función para iniciar el scroll automático de ganadores
+        function startAutoScroll() {
+            const historyList = document.getElementById('history-list');
+            let scrollSpeed = 0.5; // píxeles por intervalo
+            
+            autoScrollInterval = setInterval(() => {
+                const maxScroll = historyList.scrollHeight - historyList.clientHeight;
+                
+                if (maxScroll <= 0) {
+                    // No hay scroll necesario
+                    return;
+                }
+                
+                // Desplazar suavemente hacia abajo
+                historyList.scrollTop += scrollSpeed;
+                
+                // Si llega al final, volver al principio
+                if (historyList.scrollTop >= maxScroll) {
+                    historyList.scrollTop = 0;
+                }
+            }, 30); // Actualizar cada 30ms para scroll suave
+        }
+
+        // Función para detener el scroll automático
+        function stopAutoScroll() {
+            if (autoScrollInterval) {
+                clearInterval(autoScrollInterval);
+                autoScrollInterval = null;
+            }
         }
 
         // Sortear siguiente premio
         function drawNextPrize() {
             if (currentPrizeIndex >= prizes.length) {
+                // Ocultar columnas laterales y expandir ganadores
+                document.querySelector('.raffle-left-column').classList.add('hidden');
+                document.querySelector('.raffle-center-column').classList.add('hidden');
+                document.querySelector('.raffle-right-column').classList.add('full-width');
+                
+                // Iniciar scroll automático
+                setTimeout(() => {
+                    startAutoScroll();
+                }, 1000);
+                
                 alert('¡Sorteo completado! ¡Felicidades a todos los ganadores!');
                 return;
             }
+
+            // Actualizar slider de premios
+            updateRaffleSlider();
 
             const prize = prizes[currentPrizeIndex];
             const currentPrizeDiv = document.getElementById('current-prize');
@@ -1090,20 +1389,26 @@
             
             currentPrizeDiv.innerHTML = `
                 <div class="prize-display">
-                    <div class="prize-image-container">
-                        <div style="position: relative; width: 100%; max-width: 400px;">
-                            ${mediaElement}
-                            <div class="dice-container">
-                                <div class="dice" id="dice">0</div>
+                    <div class="prize-left-section">
+                        <div class="prize-image-container">
+                            <div style="position: relative; width: 100%; height: 100%;">
+                                ${mediaElement}
+                                <div class="dice-container">
+                                    <div class="dice" id="dice">0</div>
+                                </div>
                             </div>
                         </div>
-                        <div class="prize-title">${prize.title}</div>
                     </div>
-                    <div class="winner-info" id="winner-info" style="opacity: 0;">
-                        <div class="winner-label">🎉 GANADOR/A 🎉</div>
-                        <div class="winner-name" id="winner-name">-</div>
-                        <div class="winner-company" id="winner-company">-</div>
-                        <div class="winner-department" id="winner-department">-</div>
+                    <div class="prize-right-section">
+                        <div class="prize-title-container">
+                            <div class="prize-title">${prize.title}</div>
+                        </div>
+                        <div class="winner-info" id="winner-info" style="opacity: 0;">
+                            <div class="winner-label">🎉 GANADOR/A 🎉</div>
+                            <div class="winner-name" id="winner-name">-</div>
+                            <div class="winner-company" id="winner-company">-</div>
+                            <div class="winner-department" id="winner-department">-</div>
+                        </div>
                     </div>
                 </div>
             `;
@@ -1372,6 +1677,14 @@
                 // Resetear el índice de premios
                 currentPrizeIndex = 0;
                 winners = [];
+                
+                // Detener scroll automático
+                stopAutoScroll();
+                
+                // Restaurar columnas laterales
+                document.querySelector('.raffle-left-column').classList.remove('hidden');
+                document.querySelector('.raffle-center-column').classList.remove('hidden');
+                document.querySelector('.raffle-right-column').classList.remove('full-width');
                 
                 // Limpiar la visualización del premio actual
                 document.getElementById('current-prize').innerHTML = '<p style="color: white; font-size: 1.5em;">Presiona "Iniciar Sorteo" para comenzar</p>';
