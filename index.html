@@ -1393,17 +1393,37 @@
 
         // Variable para controlar el intervalo de ho-ho-ho
         let hohohoInterval = null;
+        let hohohoStarted = false;
 
         // Función para reproducir ho-ho-ho
         function playHohoho() {
             const hohohoSound = document.getElementById('hohohoSound');
             hohohoSound.currentTime = 0;
-            hohohoSound.play().catch(err => console.log('Error al reproducir ho-ho-ho:', err));
+            hohohoSound.play()
+                .then(() => {
+                    console.log('Ho-ho-ho reproducido correctamente');
+                })
+                .catch(err => {
+                    console.log('Error al reproducir ho-ho-ho:', err);
+                    // Intentar habilitar el audio con la primera interacción del usuario
+                    if (!hohohoStarted) {
+                        document.body.addEventListener('click', initHohoho, { once: true });
+                        document.body.addEventListener('touchstart', initHohoho, { once: true });
+                    }
+                });
+        }
+
+        // Inicializar ho-ho-ho después de interacción del usuario
+        function initHohoho() {
+            if (!hohohoStarted) {
+                hohohoStarted = true;
+                playHohoho();
+            }
         }
 
         // Iniciar intervalo de ho-ho-ho
         function startHohohoLoop() {
-            // Reproducir inmediatamente al cargar
+            // Intentar reproducir inmediatamente
             playHohoho();
             
             // Luego cada 30 segundos
