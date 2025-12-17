@@ -907,6 +907,12 @@
     </style>
 </head>
 <body>
+    <!-- Audio para los dados -->
+    <audio id="diceSound" src="img/dados.mp3" preload="auto"></audio>
+    
+    <!-- Audio para ho-ho-ho -->
+    <audio id="hohohoSound" src="img/ho-ho-ho.mp3" preload="auto"></audio>
+    
     <!-- Efecto de nieve -->
     <div id="snow-container"></div>
 
@@ -1052,6 +1058,9 @@
 
         // Iniciar sorteo
         function startRaffle() {
+            // Detener el sonido ho-ho-ho
+            stopHohohoLoop();
+            
             document.getElementById('welcome-screen').classList.add('hidden');
             document.getElementById('raffle-screen').classList.add('active');
             drawNextPrize();
@@ -1122,6 +1131,12 @@
         // Animar dado y seleccionar ganador
         function animateDice() {
             const dice = document.getElementById('dice');
+            const diceSound = document.getElementById('diceSound');
+            
+            // Reproducir sonido de dados
+            diceSound.currentTime = 0;
+            diceSound.play().catch(err => console.log('Error al reproducir sonido:', err));
+            
             let iterations = 0;
             const maxIterations = 100;
             const interval = 50;
@@ -1133,6 +1148,9 @@
 
                 if (iterations >= maxIterations) {
                     clearInterval(animation);
+                    // Detener el sonido cuando termina la animación
+                    diceSound.pause();
+                    diceSound.currentTime = 0;
                     selectWinner();
                 }
             }, interval);
@@ -1373,9 +1391,45 @@
         // Añadir event listener al botón de resetear todos
         document.getElementById('reset-all-button').addEventListener('click', resetAllPrizes);
 
+        // Variable para controlar el intervalo de ho-ho-ho
+        let hohohoInterval = null;
+
+        // Función para reproducir ho-ho-ho
+        function playHohoho() {
+            const hohohoSound = document.getElementById('hohohoSound');
+            hohohoSound.currentTime = 0;
+            hohohoSound.play().catch(err => console.log('Error al reproducir ho-ho-ho:', err));
+        }
+
+        // Iniciar intervalo de ho-ho-ho
+        function startHohohoLoop() {
+            // Reproducir inmediatamente al cargar
+            playHohoho();
+            
+            // Luego cada 30 segundos
+            hohohoInterval = setInterval(() => {
+                // Solo reproducir si estamos en la pantalla de bienvenida
+                if (!document.getElementById('welcome-screen').classList.contains('hidden')) {
+                    playHohoho();
+                }
+            }, 30000); // 30 segundos
+        }
+
+        // Detener intervalo de ho-ho-ho
+        function stopHohohoLoop() {
+            if (hohohoInterval) {
+                clearInterval(hohohoInterval);
+                hohohoInterval = null;
+            }
+            const hohohoSound = document.getElementById('hohohoSound');
+            hohohoSound.pause();
+            hohohoSound.currentTime = 0;
+        }
+
         // Inicializar
         createSnowflakes();
         loadData();
+        startHohohoLoop(); // Iniciar sonido ho-ho-ho
 
         // Auto-avanzar slider cada 4 segundos
         setInterval(() => {
