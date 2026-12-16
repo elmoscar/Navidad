@@ -1,2 +1,7 @@
-# Denegar acceso a la carpeta censo-privado desde el navegador
-Deny from all
+# Denegar acceso a la carpeta censo-privado desde el navegador (Apache)
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Deny from all
+</IfModule>

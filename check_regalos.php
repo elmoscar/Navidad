@@ -1,4 +1,6 @@
 <?php
+// Solo desde línea de comandos: nunca desde el navegador
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
 require_once __DIR__ . '/vendor/autoload.php';
 
 use PhpOffice\PhpSpreadsheet\IOFactory;

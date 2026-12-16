@@ -1,4 +1,6 @@
 <?php
+// Solo desde línea de comandos: nunca desde el navegador
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
 /**
  * Script de prueba para verificar la configuración del sorteo
  * Ejecutar desde línea de comandos: php test_setup.php

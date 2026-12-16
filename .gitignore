@@ -1,0 +1,7 @@
+# Datos personales del censo: nunca en git
+*.xlsx
+*.xls
+censo-privado/backups/
+# Configuración local del editor
+.vscode/
+!vendor/**/*.xlsx

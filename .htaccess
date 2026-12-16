@@ -1,0 +1,10 @@
+# Apache: bloquear ficheros internos en la raíz web
+<FilesMatch "\.(xlsx|xls|csv|md|rd|lock)$|^(composer\.json|test_setup\.php|check_excel\.php|check_regalos\.php)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Deny from all
+    </IfModule>
+</FilesMatch>
+RedirectMatch 403 ^/vendor/

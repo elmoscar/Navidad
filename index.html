@@ -1439,12 +1439,14 @@
             diceSound.currentTime = 0;
             diceSound.play().catch(err => console.log('Error al reproducir sonido:', err));
             
+            // Mismo rango que el número final mostrado (fila del Excel - 1)
+            const maxParticipantNumber = Math.max(1, ...participants.map(p => p.id - 1));
             let iterations = 0;
             const maxIterations = 100;
             const interval = 50;
 
             const animation = setInterval(() => {
-                const randomNumber = Math.floor(Math.random() * participants.length) + 1;
+                const randomNumber = Math.floor(Math.random() * maxParticipantNumber) + 1;
                 dice.textContent = randomNumber;
                 iterations++;
 
@@ -1475,7 +1477,8 @@
             const prize = prizes[currentPrizeIndex];
 
             setTimeout(() => {
-                dice.textContent = winner.id;
+                // winner.id es la fila del Excel (fila 2 = participante 1)
+                dice.textContent = winner.id - 1;
                 
                 // Mostrar información del ganador
                 const winnerInfo = document.getElementById('winner-info');
@@ -1527,14 +1530,18 @@
                 if (contentType && contentType.includes('application/json')) {
                     const result = await response.json();
                     if (result.error) {
-                        console.error('Error al guardar:', result.error);
+                        throw new Error(result.error);
                     }
                 } else {
                     const text = await response.text();
                     console.error('Respuesta no JSON al guardar:', text);
+                    throw new Error('respuesta no válida del servidor');
                 }
             } catch (error) {
                 console.error('Error al guardar ganador:', error);
+                // Avisar al operador: el Excel no ha quedado actualizado
+                alert(`⚠️ NO se ha guardado en el Excel el premio "${prizeTitle}" (fila ${participantId}).\n` +
+                      `Anótalo a mano. Detalle: ${error.message}`);
             }
         }
 
@@ -1573,13 +1580,30 @@
                         winners.splice(index, 1);
                     }
                     
-                    // Recargar datos para obtener el premio disponible de nuevo
-                    await loadData();
-                    
+                    // Volver a poner el premio en la cola, al final, sin recargar
+                    // (recargar acortaba la lista y descuadraba currentPrizeIndex)
+                    const prize = prizes.find(p => p.row === prizeRow);
+                    const alreadyQueued = prizes.slice(currentPrizeIndex).some(p => p.row === prizeRow);
+                    if (prize && !alreadyQueued) {
+                        prizes.push(prize);
+                        displayRaffleSlider();
+                        updateRaffleSlider();
+                    }
+
                     // Actualizar visibilidad del botón de resetear todos
                     updateResetAllButton();
-                    
-                    alert('Premio reseteado. Ahora está disponible para sortear nuevamente.');
+
+                    alert('Premio reseteado. Se volverá a sortear al final.');
+
+                    // Si el sorteo ya había terminado, reanudarlo con el premio reseteado
+                    const rightColumn = document.querySelector('.raffle-right-column');
+                    if (rightColumn.classList.contains('full-width')) {
+                        stopAutoScroll();
+                        document.querySelector('.raffle-left-column').classList.remove('hidden');
+                        document.querySelector('.raffle-center-column').classList.remove('hidden');
+                        rightColumn.classList.remove('full-width');
+                        drawNextPrize();
+                    }
                 } else {
                     alert('Error al resetear el premio: ' + (result.error || 'Error desconocido'));
                 }
