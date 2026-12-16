@@ -90,18 +90,19 @@ Pedro López         | Ventas         |     |
    - Hacer clic en "Comenzar Sorteo"
 
 2. **Durante el sorteo:**
-   - El dado girará mostrando números aleatorios
-   - Después de 5 segundos, se seleccionará un ganador
-   - Se mostrará la información del ganador
-   - El premio se guardará automáticamente en Excel
-   - Se creará un backup del archivo
-   - El premio aparecerá en el historial
-   - Automáticamente continuará con el siguiente premio
+   - Se muestra el premio (y su vídeo, si tiene) y después gira el dado
+   - Se muestra la información del ganador, se guarda en el Excel (con backup) y aparece en el historial
+   - El sorteo **no avanza solo**: aparecen dos botones
+     - **Siguiente premio ▶** (o flecha derecha / AvPág en un mando de presentación): pasa al siguiente premio
+     - **🔄 Resortear**: quita el premio al ganador mostrado y lo vuelve a sortear; esa persona no vuelve a salir en la sesión
+   - "Volver a sortear" en el historial devuelve un premio ya entregado al final de la cola
 
 3. **Finalización:**
-   - El sorteo continúa hasta entregar todos los premios
+   - En el último premio el botón pasa a ser "🏁 Ver ganadores", que muestra la lista completa
    - Cada ganador solo puede ganar un premio
    - Los backups se guardan con fecha y hora
+
+La página es responsive: en pantallas grandes se ven tres columnas (cola de premios, premio actual y ganadores); en tabletas y móviles el premio actual queda arriba y los ganadores debajo.
 
 ## Seguridad
 
@@ -122,13 +123,6 @@ Modificar en JavaScript:
 ```javascript
 const maxIterations = 100;  // Número de giros
 const interval = 50;         // Velocidad en ms
-```
-
-### Cambiar tiempo entre premios:
-```javascript
-setTimeout(() => {
-    drawNextPrize();
-}, 3000);  // Tiempo en milisegundos
 ```
 
 ## Solución de Problemas

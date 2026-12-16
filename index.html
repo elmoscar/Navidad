@@ -64,7 +64,8 @@
 
         /* Columna izquierda - Carrusel */
         .left-column {
-            flex: 0 0 auto;
+            flex: 0 1 500px;
+            min-width: 0;
         }
 
         /* Columna derecha - Logo, título, botón */
@@ -102,7 +103,7 @@
 
         h1 {
             color: white;
-            font-size: 2.5em;
+            font-size: clamp(1.4rem, 4vw, 2.5rem);
             margin: 0;
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
             animation: fadeInUp 1s ease;
@@ -110,7 +111,7 @@
 
         .subtitle {
             color: #ffd700;
-            font-size: 1.3em;
+            font-size: clamp(0.95rem, 2vw, 1.3rem);
             margin: 0;
             animation: fadeInUp 1.2s ease;
             text-align: center;
@@ -119,8 +120,10 @@
 
         /* Slider de premios */
         .prizes-slider {
-            width: 500px;
-            height: 600px;
+            width: 100%;
+            max-width: 500px;
+            height: clamp(320px, 75vh, 600px);
+            margin: 0 auto;
             position: relative;
             overflow: hidden;
             border-radius: 20px;
@@ -147,8 +150,8 @@
         }
 
         .raffle-slide {
-            min-height: 250px;
-            height: 250px;
+            min-height: clamp(140px, 28vh, 250px);
+            height: clamp(140px, 28vh, 250px);
             position: relative;
             flex-shrink: 0;
         }
@@ -188,8 +191,8 @@
         }
 
         .slide {
-            min-height: 600px;
-            height: 600px;
+            min-height: 100%;
+            height: 100%;
             position: relative;
             flex-shrink: 0;
         }
@@ -305,7 +308,7 @@
         /* Pantalla de sorteo */
         #raffle-screen {
             display: none;
-            padding: 20px;
+            padding: 0;
             position: relative;
             z-index: 10;
         }
@@ -316,14 +319,15 @@
 
         .raffle-container {
             display: flex;
-            gap: 15px;
+            gap: clamp(8px, 1.2vw, 15px);
             max-width: 100%;
-            height: calc(100vh - 40px);
-            padding: 20px;
+            height: 100vh;
+            height: 100dvh;
+            padding: clamp(8px, 1.5vw, 20px);
         }
 
         .raffle-left-column {
-            flex: 0 0 280px;
+            flex: 0 0 clamp(180px, 18vw, 280px);
             display: flex;
             flex-direction: column;
             transition: all 0.5s ease;
@@ -352,7 +356,8 @@
         }
 
         .raffle-right-column {
-            flex: 0 0 400px;
+            flex: 0 0 clamp(260px, 26vw, 400px);
+            min-width: 0;
             display: flex;
             flex-direction: column;
             transition: all 0.5s ease;
@@ -366,7 +371,7 @@
             background: rgba(255, 255, 255, 0.1);
             backdrop-filter: blur(10px);
             border-radius: 20px;
-            padding: 20px;
+            padding: clamp(12px, 1.5vw, 20px);
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
             position: relative;
             width: 100%;
@@ -374,38 +379,42 @@
             max-height: 100%;
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            overflow: hidden;
+            overflow-y: auto;
+            /* Permite adaptar el premio al ancho de esta caja (@container) */
+            container-type: inline-size;
         }
 
         .prize-display {
             display: flex;
             flex-direction: row;
-            align-items: stretch;
-            gap: 30px;
-            height: 100%;
+            align-items: center;
+            gap: clamp(15px, 2vw, 30px);
             width: 100%;
+            /* Centrado vertical sin recortar si el contenido no cabe */
+            margin: auto 0;
         }
 
         .prize-left-section {
-            display: inline-flex;
+            display: flex;
             align-items: flex-start;
             justify-content: center;
-            flex: 0 0 auto;
+            flex: 1 1 0;
             min-width: 0;
         }
 
         .prize-right-section {
             display: flex;
             flex-direction: column;
-            gap: 20px;
-            flex: 1;
-            justify-content: flex-start;
+            gap: clamp(12px, 1.5vw, 20px);
+            flex: 1 1 0;
+            min-width: 0;
+            justify-content: center;
         }
 
         .prize-image-container {
             position: relative;
-            display: inline-flex;
+            width: 100%;
+            display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
@@ -422,7 +431,7 @@
         .prize-image {
             width: 100%;
             max-width: 700px;
-            max-height: 400px;
+            max-height: 50vh;
             object-fit: contain;
             border-radius: 15px;
             display: block;
@@ -432,7 +441,7 @@
         .prize-video {
             width: 100%;
             max-width: 700px;
-            max-height: 450px;
+            max-height: 50vh;
             object-fit: contain;
             border-radius: 15px;
             display: block;
@@ -444,7 +453,7 @@
             color: #ffd700;
             padding: 15px 25px;
             border-radius: 10px;
-            font-size: 1.3em;
+            font-size: clamp(1rem, 1.6vw, 1.3rem);
             font-weight: bold;
             text-align: center;
             width: 100%;
@@ -457,14 +466,14 @@
         }
 
         .dice {
-            width: 150px;
-            height: 150px;
+            width: clamp(80px, min(11vw, 14vh), 150px);
+            height: clamp(80px, min(11vw, 14vh), 150px);
             background: white;
             border-radius: 20px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 4em;
+            font-size: clamp(1.6rem, min(3.6vw, 5vh), 3.5rem);
             font-weight: bold;
             color: #1e3c72;
             box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
@@ -497,7 +506,7 @@
             width: 100%;
             text-align: center;
             background: rgba(255, 255, 255, 0.05);
-            padding: 30px;
+            padding: clamp(12px, 2vw, 30px);
             border-radius: 15px;
             display: flex;
             flex-direction: column;
@@ -507,15 +516,16 @@
 
         .winner-label {
             color: #ffd700;
-            font-size: 1.5em;
+            font-size: clamp(1rem, min(1.8vw, 3vh), 1.5rem);
             margin-bottom: 10px;
         }
 
         .winner-name {
             color: white;
-            font-size: 2.5em;
+            font-size: clamp(1.4rem, min(3vw, 5vh), 2.5rem);
             font-weight: bold;
             margin-bottom: 10px;
+            overflow-wrap: break-word;
         }
 
         .winner-company {
@@ -778,42 +788,91 @@
             background: rgba(255, 255, 255, 0.5);
         }
 
-        /* Responsive */
+        /* Botones de control del sorteo (Siguiente / Resortear) */
+        .raffle-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .raffle-controls[hidden] {
+            display: none;
+        }
+
+        .control-button {
+            flex: 1 1 auto;
+            white-space: nowrap;
+            min-height: 48px;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 50px;
+            font-size: clamp(1rem, 1.4vw, 1.2rem);
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+        }
+
+        .control-button:hover:not(:disabled) {
+            transform: translateY(-3px);
+        }
+
+        .control-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .next-button {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #1e3c72;
+            box-shadow: 0 8px 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .redraw-button {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid #ff8787;
+        }
+
+        .redraw-button:hover:not(:disabled) {
+            background: rgba(255, 107, 107, 0.3);
+        }
+
+        /* Premio actual: pasa a una columna cuando su caja es estrecha */
+        @container (max-width: 560px) {
+            .prize-display {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .prize-image,
+            .prize-video {
+                max-height: 40vh;
+            }
+        }
+
+        /* ===== Responsive ===== */
         @media (max-width: 1200px) {
             .main-content {
                 gap: 30px;
             }
 
-            .prizes-slider {
-                width: 450px;
-                height: 550px;
-            }
-
-            .slide {
-                min-height: 550px;
-                height: 550px;
-            }
-
             .right-column {
                 padding: 30px;
-            }
-
-            .history-list {
-                max-height: 70vh;
             }
         }
 
         @media (max-width: 1024px) {
+            /* Bienvenida: una sola columna */
             .main-content {
                 flex-direction: column;
-                gap: 30px;
                 align-items: center;
             }
 
             .left-column {
+                flex: none;
                 width: 100%;
-                display: flex;
-                justify-content: center;
             }
 
             .right-column {
@@ -821,83 +880,60 @@
                 max-width: 600px;
             }
 
-            h1 {
-                font-size: 2.2em;
-            }
-
-            .subtitle {
-                font-size: 1.1em;
-            }
-
-            .prizes-slider {
-                width: 450px;
-                height: 550px;
-            }
-
-            .slide {
-                min-height: 550px;
-                height: 550px;
-            }
-
-            .logo {
-                max-width: 180px;
-            }
-
-            .button-container {
-                width: 100%;
-                display: flex;
+            /* Sorteo: premio arriba, ganadores debajo, cola de premios oculta */
+            .raffle-container {
                 flex-direction: column;
-                align-items: center;
+                height: auto;
+                min-height: 100vh;
+                min-height: 100dvh;
+            }
+
+            .raffle-left-column {
+                display: none;
+            }
+
+            .raffle-center-column {
+                flex: none;
+                display: block;
+                overflow: visible;
+            }
+
+            .raffle-center-column.hidden {
+                display: none;
+            }
+
+            .current-prize {
+                height: auto;
+                max-height: none;
+                overflow: visible;
+            }
+
+            .raffle-right-column {
+                flex: none;
             }
 
             .prizes-history {
-                width: 100%;
-                max-width: 600px;
+                height: auto;
             }
 
             .history-list {
+                flex: none;
                 max-height: 60vh;
+            }
+
+            .raffle-right-column.full-width .history-list {
+                max-height: 85vh;
             }
         }
 
         @media (max-width: 768px) {
             .right-column {
                 padding: 25px;
+                gap: 20px;
             }
 
             .logo {
                 max-width: 140px;
-            }
-
-            h1 {
-                font-size: 1.8em;
-                text-align: center;
-            }
-
-            .subtitle {
-                font-size: 1em;
-                padding: 0 10px;
-            }
-
-            .prizes-slider {
-                width: 90%;
-                max-width: 400px;
-                height: 450px;
-            }
-
-            .slide {
-                min-height: 450px;
-                height: 450px;
-            }
-
-            .slide img {
-                max-width: 90%;
-                max-height: 70%;
-            }
-
-            .prize-title {
-                font-size: 1.1em;
-                padding: 0 15px;
             }
 
             .start-button {
@@ -905,212 +941,64 @@
                 font-size: 1.2em;
             }
 
-            .winner-label {
-                font-size: 1.2em;
-            }
-
-            .winner-name {
-                font-size: 2em;
-                padding: 0 15px;
-                text-align: center;
-            }
-
-            .winner-department {
+            .slide-caption {
+                padding: 12px;
                 font-size: 1em;
-                padding: 0 15px;
-                text-align: center;
-            }
-
-            .prizes-history {
-                padding: 15px;
-            }
-
-            .history-title {
-                font-size: 1.5em;
             }
 
             .history-item {
                 flex-direction: column;
                 text-align: center;
-                padding: 12px;
             }
 
-            .reset-button {
-                width: 100%;
-                margin-top: 12px;
-            }
-
-            .history-item img {
+            .history-item img,
+            .raffle-right-column.full-width .history-item img {
                 width: 100px;
                 height: 100px;
             }
 
-            .history-prize-title {
-                font-size: 1em;
+            .raffle-right-column.full-width .history-item {
+                flex-direction: column;
+                text-align: center;
+                padding: 15px;
             }
 
-            .history-winner {
-                font-size: 0.9em;
-            }
-
-            .history-department {
-                font-size: 0.85em;
-            }
-
-            .history-list {
-                max-height: 50vh;
-            }
-
-            .dice-animation {
-                width: 120px;
-                height: 120px;
+            .raffle-right-column.full-width .reset-button {
+                max-width: none;
             }
         }
 
         @media (max-width: 480px) {
+            #welcome-screen {
+                padding: 20px 12px;
+            }
+
             .right-column {
                 padding: 20px;
             }
 
-            h1 {
-                font-size: 1.5em;
-            }
-
-            .subtitle {
-                font-size: 0.9em;
-            }
-
-            .prizes-slider {
-                width: 95%;
-                max-width: 100%;
-                height: 400px;
-            }
-
-            .slide {
-                min-height: 400px;
-                height: 400px;
-            }
-
-            .slide img {
-                max-width: 85%;
-                max-height: 65%;
-            }
-
-            .prize-title {
-                font-size: 1em;
-                padding: 0 10px;
+            .logo {
+                max-width: 100px;
             }
 
             .start-button {
-                padding: 12px 30px;
-                font-size: 1.1em;
                 width: 100%;
+                padding: 12px 20px;
+                font-size: 1.1em;
             }
 
-            .winner-label {
-                font-size: 1em;
+            .control-button {
+                flex-basis: 100%;
             }
 
-            .winner-name {
-                font-size: 1.5em;
-                word-break: break-word;
+            .winner-info {
+                padding: 12px;
             }
 
-            .winner-department {
-                font-size: 0.9em;
-            }
-
-            .logo {
-                max-width: 120px;
-            }
-
-            .history-title {
-                font-size: 1.3em;
-            }
-
-            .history-item img {
+            .history-item img,
+            .raffle-right-column.full-width .history-item img {
                 width: 80px;
                 height: 80px;
-            }
-
-            .history-prize-title {
-                font-size: 0.95em;
-            }
-
-            .history-winner {
-                font-size: 0.85em;
-            }
-
-            .history-department {
-                font-size: 0.8em;
-            }
-
-            .history-list {
-                max-height: 40vh;
-            }
-
-            .dice-animation {
-                width: 100px;
-                height: 100px;
-            }
-
-            .logo {
-                max-width: 80px;
-            }
-        }
-
-        @media (max-width: 360px) {
-            .right-column {
-                padding: 15px;
-            }
-
-            h1 {
-                font-size: 1.3em;
-            }
-
-            .subtitle {
-                font-size: 0.85em;
-            }
-
-            .prizes-slider {
-                width: 100%;
-                height: 350px;
-            }
-
-            .slide {
-                min-height: 350px;
-                height: 350px;
-            }
-
-            .slide img {
-                max-width: 80%;
-                max-height: 60%;
-            }
-
-            .prize-title {
-                font-size: 0.9em;
-            }
-
-            .start-button {
-                padding: 10px 25px;
-                font-size: 1em;
-            }
-
-            .winner-name {
-                font-size: 1.3em;
-            }
-
-            .history-item {
-                padding: 10px;
-            }
-
-            .history-item img {
-                width: 70px;
-                height: 70px;
-            }
-
-            .logo {
-                max-width: 70px;
             }
         }
     </style>
@@ -1292,14 +1180,28 @@
         }
 
         function updateSlider() {
-            const container = document.getElementById('slider-container');
-            container.style.transform = `translateY(-${currentSlide * 600}px)`;
+            scrollSliderTo('slider-container', currentSlide);
         }
 
         function updateRaffleSlider() {
-            const container = document.getElementById('raffle-slider-container');
-            container.style.transform = `translateY(-${currentPrizeIndex * 250}px)`;
+            scrollSliderTo('raffle-slider-container', currentPrizeIndex);
         }
+
+        // Desplaza un slider vertical hasta la diapositiva indicada usando su
+        // posición real, así funciona con cualquier altura (responsive)
+        function scrollSliderTo(containerId, index) {
+            const container = document.getElementById(containerId);
+            const slides = container.children;
+            if (slides.length === 0) return;
+            const slide = slides[Math.min(index, slides.length - 1)];
+            container.style.transform = `translateY(-${slide.offsetTop}px)`;
+        }
+
+        // Recolocar los sliders al girar el móvil o cambiar el tamaño de la ventana
+        window.addEventListener('resize', () => {
+            updateSlider();
+            updateRaffleSlider();
+        });
 
         // Iniciar sorteo
         function startRaffle() {
@@ -1349,46 +1251,43 @@
             }
         }
 
-        // Sortear siguiente premio
-        function drawNextPrize() {
+        // Estado del sorteo manual
+        let drawing = false;      // true mientras suena el vídeo o gira el dado
+        let currentDraw = null;   // { prize, winner, historyItem } del último ganador mostrado
+
+        // Sortear el premio actual (currentPrizeIndex).
+        // skipVideo: en un resorteo no se repite el vídeo, se usa la imagen.
+        function drawNextPrize({ skipVideo = false } = {}) {
             if (currentPrizeIndex >= prizes.length) {
-                // Ocultar columnas laterales y expandir ganadores
-                document.querySelector('.raffle-left-column').classList.add('hidden');
-                document.querySelector('.raffle-center-column').classList.add('hidden');
-                document.querySelector('.raffle-right-column').classList.add('full-width');
-                
-                // Iniciar scroll automático
-                setTimeout(() => {
-                    startAutoScroll();
-                }, 1000);
-                
-                alert('¡Sorteo completado! ¡Felicidades a todos los ganadores!');
+                drawing = false;
+                showFinalView();
                 return;
             }
+
+            drawing = true;
+            currentDraw = null;
 
             // Actualizar slider de premios
             updateRaffleSlider();
 
             const prize = prizes[currentPrizeIndex];
             const currentPrizeDiv = document.getElementById('current-prize');
-            
+
             // Determinar si hay video o solo imagen
-            const hasVideo = prize.video && prize.video.trim() !== '';
-            
+            const hasVideo = !skipVideo && prize.video && prize.video.trim() !== '';
+
             let mediaElement = '';
             if (hasVideo) {
-                // Si hay video, usarlo
                 mediaElement = `<video id="prize-media" src="img/${prize.video}" class="prize-video" autoplay playsinline></video>`;
             } else {
-                // Si no hay video, usar imagen
                 mediaElement = `<img id="prize-media" src="img/${prize.image}" alt="${prize.title}" class="prize-image">`;
             }
-            
+
             currentPrizeDiv.innerHTML = `
                 <div class="prize-display">
                     <div class="prize-left-section">
                         <div class="prize-image-container">
-                            <div style="position: relative; width: 100%; height: 100%;">
+                            <div style="position: relative; width: 100%;">
                                 ${mediaElement}
                             </div>
                             <div class="dice-container">
@@ -1406,6 +1305,14 @@
                             <div class="winner-company" id="winner-company">-</div>
                             <div class="winner-department" id="winner-department">-</div>
                         </div>
+                        <div class="raffle-controls" id="raffle-controls" hidden>
+                            <button class="control-button redraw-button" onclick="redrawPrize()" title="Quitar el premio a este ganador y sortearlo de nuevo">
+                                🔄 Resortear
+                            </button>
+                            <button class="control-button next-button" id="next-button" onclick="nextPrize()" title="Siguiente premio (→)">
+                                Siguiente premio ▶
+                            </button>
+                        </div>
                     </div>
                 </div>
             `;
@@ -1416,7 +1323,7 @@
                 videoElement.addEventListener('ended', () => {
                     animateDice();
                 });
-                
+
                 // Fallback: si el video falla al cargar, iniciar el dado después de 2 segundos
                 videoElement.addEventListener('error', () => {
                     console.error('Error al cargar el video, usando fallback');
@@ -1425,20 +1332,42 @@
                     }, 2000);
                 });
             } else {
-                // Si no hay video, animar el dado inmediatamente
                 animateDice();
             }
+        }
+
+        // Vista final: solo la lista de ganadores
+        function showFinalView() {
+            document.querySelector('.raffle-left-column').classList.add('hidden');
+            document.querySelector('.raffle-center-column').classList.add('hidden');
+            document.querySelector('.raffle-right-column').classList.add('full-width');
+
+            setTimeout(() => {
+                startAutoScroll();
+            }, 1000);
+        }
+
+        // Salir de la vista final (por ejemplo, al volver a sortear un premio)
+        function leaveFinalView() {
+            stopAutoScroll();
+            document.querySelector('.raffle-left-column').classList.remove('hidden');
+            document.querySelector('.raffle-center-column').classList.remove('hidden');
+            document.querySelector('.raffle-right-column').classList.remove('full-width');
+        }
+
+        function isFinalView() {
+            return document.querySelector('.raffle-right-column').classList.contains('full-width');
         }
 
         // Animar dado y seleccionar ganador
         function animateDice() {
             const dice = document.getElementById('dice');
             const diceSound = document.getElementById('diceSound');
-            
+
             // Reproducir sonido de dados
             diceSound.currentTime = 0;
             diceSound.play().catch(err => console.log('Error al reproducir sonido:', err));
-            
+
             // Mismo rango que el número final mostrado (fila del Excel - 1)
             const maxParticipantNumber = Math.max(1, ...participants.map(p => p.id - 1));
             let iterations = 0;
@@ -1452,7 +1381,6 @@
 
                 if (iterations >= maxIterations) {
                     clearInterval(animation);
-                    // Detener el sonido cuando termina la animación
                     diceSound.pause();
                     diceSound.currentTime = 0;
                     selectWinner();
@@ -1461,14 +1389,15 @@
         }
 
         // Seleccionar ganador
-        async function selectWinner() {
+        function selectWinner() {
             const dice = document.getElementById('dice');
             dice.classList.add('stopping');
 
-            // Seleccionar un participante que no haya ganado
-            let availableParticipants = participants.filter(p => !winners.includes(p.id));
-            
+            // Participantes que no han ganado ni han sido descartados en un resorteo
+            const availableParticipants = participants.filter(p => !winners.includes(p.id));
+
             if (availableParticipants.length === 0) {
+                drawing = false;
                 alert('No hay más participantes disponibles');
                 return;
             }
@@ -1479,33 +1408,95 @@
             setTimeout(() => {
                 // winner.id es la fila del Excel (fila 2 = participante 1)
                 dice.textContent = winner.id - 1;
-                
+
                 // Mostrar información del ganador
                 const winnerInfo = document.getElementById('winner-info');
                 document.getElementById('winner-name').textContent = winner.name;
                 document.getElementById('winner-company').textContent = winner.company;
                 document.getElementById('winner-department').textContent = winner.department;
-                winnerInfo.style.opacity = '1';
                 winnerInfo.style.transition = 'opacity 1s ease';
+                winnerInfo.style.opacity = '1';
 
-                // Registrar ganador
+                // Registrar ganador y guardar en el servidor
                 winners.push(winner.id);
-                
-                // Guardar en el servidor
                 saveWinner(winner.id, prize.title, prize.row);
 
-                // Agregar al historial
+                // Añadir al historial y esperar a que el presentador decida
                 setTimeout(() => {
-                    addToHistory(prize, winner);
-                    currentPrizeIndex++;
-                    
-                    // Continuar con el siguiente premio después de 3 segundos
-                    setTimeout(() => {
-                        drawNextPrize();
-                    }, 3000);
-                }, 2000);
+                    const historyItem = addToHistory(prize, winner);
+                    currentDraw = { prize, winner, historyItem };
+                    drawing = false;
+                    showRaffleControls();
+                }, 1500);
             }, 2000);
         }
+
+        // Mostrar los botones Siguiente / Resortear
+        function showRaffleControls() {
+            const controls = document.getElementById('raffle-controls');
+            const nextButton = document.getElementById('next-button');
+            if (!controls) return;
+            const isLast = currentPrizeIndex >= prizes.length - 1;
+            nextButton.textContent = isLast ? '🏁 Ver ganadores' : 'Siguiente premio ▶';
+            controls.hidden = false;
+        }
+
+        function hideRaffleControls() {
+            const controls = document.getElementById('raffle-controls');
+            if (controls) controls.hidden = true;
+        }
+
+        // Botón "Siguiente premio"
+        function nextPrize() {
+            if (drawing || !currentDraw) return;
+            hideRaffleControls();
+            currentDraw = null;
+            currentPrizeIndex++;
+            drawNextPrize();
+        }
+
+        // Botón "Resortear": quita el premio al ganador mostrado y lo sortea otra vez.
+        // El ganador descartado no vuelve a participar en esta sesión.
+        async function redrawPrize() {
+            if (drawing || !currentDraw) return;
+            const { prize, winner, historyItem } = currentDraw;
+
+            if (!confirm(`¿Resortear "${prize.title}"?\n${winner.name} perderá este premio.`)) {
+                return;
+            }
+
+            setRaffleControlsDisabled(true);
+            try {
+                await postReset(winner.id, prize.row);
+            } catch (error) {
+                console.error('Error al resortear:', error);
+                alert('Error al resortear: ' + error.message);
+                setRaffleControlsDisabled(false);
+                return;
+            }
+
+            // Se mantiene en "winners" para que no vuelva a salir en esta sesión
+            historyItem.remove();
+            updateResetAllButton();
+            currentDraw = null;
+            hideRaffleControls();
+            drawNextPrize({ skipVideo: true });
+        }
+
+        function setRaffleControlsDisabled(disabled) {
+            document.querySelectorAll('#raffle-controls button').forEach(b => b.disabled = disabled);
+        }
+
+        // Atajo de teclado para el presentador (también mandos de presentación)
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'ArrowRight' && e.key !== 'PageDown') return;
+            if (!document.getElementById('raffle-screen').classList.contains('active')) return;
+            const controls = document.getElementById('raffle-controls');
+            if (controls && !controls.hidden) {
+                e.preventDefault();
+                nextPrize();
+            }
+        });
 
         // Guardar ganador en el servidor
         async function saveWinner(participantId, prizeTitle, prizeRow) {
@@ -1521,11 +1512,11 @@
                         prize_row: prizeRow
                     })
                 });
-                
+
                 if (!response.ok) {
                     throw new Error(`Error HTTP: ${response.status}`);
                 }
-                
+
                 const contentType = response.headers.get('content-type');
                 if (contentType && contentType.includes('application/json')) {
                     const result = await response.json();
@@ -1545,71 +1536,84 @@
             }
         }
 
-        // Resetear un premio (volver a sortear)
+        // Deshacer una asignación en el servidor (lanza error si falla)
+        async function postReset(participantId, prizeRow) {
+            const response = await fetch('sorteo.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    action: 'reset',
+                    participant_id: participantId,
+                    prize_row: prizeRow
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`Error HTTP: ${response.status}`);
+            }
+
+            const result = await response.json();
+            if (!result.success) {
+                throw new Error(result.error || 'Error desconocido');
+            }
+            return result;
+        }
+
+        // "Volver a sortear" desde el historial
         async function resetPrize(participantId, prizeRow, historyElement) {
+            if (drawing) {
+                alert('Espera a que termine el sorteo en curso.');
+                return;
+            }
+
+            // Si es el ganador que se está mostrando, equivale a "Resortear"
+            if (currentDraw && currentDraw.winner.id === participantId && currentDraw.prize.row === prizeRow) {
+                redrawPrize();
+                return;
+            }
+
             if (!confirm('¿Estás seguro de que quieres volver a sortear este premio?')) {
                 return;
             }
 
             try {
-                const response = await fetch('sorteo.php', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        action: 'reset',
-                        participant_id: participantId,
-                        prize_row: prizeRow
-                    })
-                });
-                
-                if (!response.ok) {
-                    throw new Error(`Error HTTP: ${response.status}`);
-                }
-                
-                const result = await response.json();
-                
-                if (result.success) {
-                    // Eliminar del historial visual
-                    historyElement.remove();
-                    
-                    // Eliminar de la lista de ganadores
-                    const index = winners.indexOf(participantId);
-                    if (index > -1) {
-                        winners.splice(index, 1);
-                    }
-                    
-                    // Volver a poner el premio en la cola, al final, sin recargar
-                    // (recargar acortaba la lista y descuadraba currentPrizeIndex)
-                    const prize = prizes.find(p => p.row === prizeRow);
-                    const alreadyQueued = prizes.slice(currentPrizeIndex).some(p => p.row === prizeRow);
-                    if (prize && !alreadyQueued) {
-                        prizes.push(prize);
-                        displayRaffleSlider();
-                        updateRaffleSlider();
-                    }
-
-                    // Actualizar visibilidad del botón de resetear todos
-                    updateResetAllButton();
-
-                    alert('Premio reseteado. Se volverá a sortear al final.');
-
-                    // Si el sorteo ya había terminado, reanudarlo con el premio reseteado
-                    const rightColumn = document.querySelector('.raffle-right-column');
-                    if (rightColumn.classList.contains('full-width')) {
-                        stopAutoScroll();
-                        document.querySelector('.raffle-left-column').classList.remove('hidden');
-                        document.querySelector('.raffle-center-column').classList.remove('hidden');
-                        rightColumn.classList.remove('full-width');
-                        drawNextPrize();
-                    }
-                } else {
-                    alert('Error al resetear el premio: ' + (result.error || 'Error desconocido'));
-                }
+                await postReset(participantId, prizeRow);
             } catch (error) {
                 console.error('Error al resetear premio:', error);
                 alert('Error al resetear el premio: ' + error.message);
+                return;
+            }
+
+            // Eliminar del historial visual
+            historyElement.remove();
+
+            // El participante vuelve a poder ganar
+            const index = winners.indexOf(participantId);
+            if (index > -1) {
+                winners.splice(index, 1);
+            }
+
+            // Volver a poner el premio en la cola, al final, sin recargar
+            const prize = prizes.find(p => p.row === prizeRow);
+            const alreadyQueued = prizes.slice(currentPrizeIndex + 1).some(p => p.row === prizeRow);
+            if (prize && !alreadyQueued) {
+                prizes.push(prize);
+                displayRaffleSlider();
+                updateRaffleSlider();
+            }
+
+            updateResetAllButton();
+
+            if (isFinalView()) {
+                // El sorteo había terminado: volver a la pantalla del premio
+                leaveFinalView();
+                drawNextPrize();
+            } else {
+                // El botón "Siguiente" puede dejar de ser el último
+                if (currentDraw) showRaffleControls();
+                alert('Premio reseteado. Se volverá a sortear al final.');
             }
         }
 
@@ -1633,9 +1637,9 @@
                 </div>
             `;
             historyList.insertBefore(historyItem, historyList.firstChild);
-            
-            // Mostrar el botón de resetear todos si hay premios en el historial
+
             updateResetAllButton();
+            return historyItem;
         }
 
         // Actualizar visibilidad del botón de resetear todos
@@ -1648,70 +1652,56 @@
 
         // Resetear todos los premios
         async function resetAllPrizes() {
+            if (drawing) {
+                alert('Espera a que termine el sorteo en curso.');
+                return;
+            }
+
             if (!confirm('¿Estás seguro de que quieres resetear TODOS los premios? Esta acción no se puede deshacer.')) {
                 return;
             }
 
             const historyList = document.getElementById('history-list');
             const historyItems = Array.from(historyList.children);
-            
+
             if (historyItems.length === 0) {
                 alert('No hay premios para resetear');
                 return;
             }
 
-            // Deshabilitar el botón mientras se procesa
             const resetAllButton = document.getElementById('reset-all-button');
             const originalText = resetAllButton.textContent;
             resetAllButton.disabled = true;
             resetAllButton.textContent = '⏳ Reseteando...';
 
             try {
-                // Resetear cada premio
                 for (const item of historyItems) {
                     const participantId = parseInt(item.getAttribute('data-participant-id'));
                     const prizeRow = parseInt(item.getAttribute('data-prize-row'));
-                    
-                    const response = await fetch('sorteo.php', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({
-                            action: 'reset',
-                            participant_id: participantId,
-                            prize_row: prizeRow
-                        })
-                    });
-
-                    if (!response.ok) {
-                        throw new Error('Error al resetear premio');
-                    }
+                    await postReset(participantId, prizeRow);
                 }
 
-                // Limpiar el historial visual
                 historyList.innerHTML = '';
-                
-                // Recargar los datos
+
                 await loadData();
-                
-                // Resetear el índice de premios
+
                 currentPrizeIndex = 0;
                 winners = [];
-                
-                // Detener scroll automático
-                stopAutoScroll();
-                
-                // Restaurar columnas laterales
-                document.querySelector('.raffle-left-column').classList.remove('hidden');
-                document.querySelector('.raffle-center-column').classList.remove('hidden');
-                document.querySelector('.raffle-right-column').classList.remove('full-width');
-                
-                // Limpiar la visualización del premio actual
-                document.getElementById('current-prize').innerHTML = '<p style="color: white; font-size: 1.5em;">Presiona "Iniciar Sorteo" para comenzar</p>';
-                
+                currentDraw = null;
+
+                leaveFinalView();
+                displayRaffleSlider();
+                updateRaffleSlider();
+
+                document.getElementById('current-prize').innerHTML = `
+                    <div class="raffle-controls" style="margin: auto 0;">
+                        <button class="control-button next-button" onclick="drawNextPrize()" style="flex: 0 1 320px;">
+                            🎲 Empezar sorteo
+                        </button>
+                    </div>`;
+
                 alert('✅ Todos los premios han sido reseteados correctamente');
-                
+
             } catch (error) {
                 console.error('Error:', error);
                 alert('❌ Error al resetear los premios: ' + error.message);
