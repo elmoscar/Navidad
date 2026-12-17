@@ -5,3 +5,4 @@ censo-privado/backups/
 # Configuración local del editor
 .vscode/
 !vendor/**/*.xlsx
+censo-privado/.sorteo.lock

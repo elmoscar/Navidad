@@ -36,6 +36,65 @@
             }
         }
 
+        /* Portada inicial */
+        #cover-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            cursor: pointer;
+            transition: opacity 0.8s ease;
+        }
+
+        #cover-screen.closing {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #cover-screen.hidden {
+            display: none;
+        }
+
+        #cover-screen .cover-logo {
+            max-width: 260px;
+            width: 60%;
+            filter: brightness(0) invert(1);
+        }
+
+        #cover-screen .cover-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            animation: fadeIn 1.5s ease;
+        }
+
+        #cover-screen .cover-card img {
+            display: block;
+            max-height: 55vh;
+            max-width: 80vw;
+            border-radius: 12px;
+        }
+
+        #cover-screen .cover-hint {
+            color: #fff;
+            font-size: 1.4em;
+            font-weight: bold;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+            animation: coverPulse 1.6s ease-in-out infinite;
+        }
+
+        @keyframes coverPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.05); }
+        }
+
         /* Pantalla de bienvenida */
         #welcome-screen {
             display: flex;
@@ -477,29 +536,21 @@
             font-weight: bold;
             color: #1e3c72;
             box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
-            animation: spin 0.1s linear infinite;
+            will-change: transform;
+            font-variant-numeric: tabular-nums;
         }
 
-        .dice.stopping {
-            animation: slowSpin 2s ease-out forwards;
+        /* Al caer en el número ganador */
+        .dice.landed {
+            animation: diceLand 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 0 4px #ffd700, 0 0 40px rgba(255, 215, 0, 0.8), 0 10px 40px rgba(0, 0, 0, 0.5);
+            transition: box-shadow 0.4s ease;
         }
 
-        @keyframes spin {
-            from {
-                transform: rotate(0deg);
-            }
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-        @keyframes slowSpin {
-            0% {
-                transform: rotate(0deg);
-            }
-            100% {
-                transform: rotate(1080deg);
-            }
+        @keyframes diceLand {
+            0%   { transform: scale(1); }
+            35%  { transform: scale(1.3); }
+            100% { transform: scale(1); }
         }
 
         .winner-info {
@@ -1010,6 +1061,15 @@
     <!-- Audio para ho-ho-ho -->
     <audio id="hohohoSound" src="img/ho-ho-ho.mp3" preload="auto"></audio>
     
+    <!-- Portada inicial: al pulsar se entra en la pantalla de bienvenida -->
+    <div id="cover-screen" onclick="enterFromCover()">
+        <img src="img/UE_2_color.png" alt="Unidad Editorial" class="cover-logo">
+        <div class="cover-card">
+            <img id="cover-gif" src="img/postal_navidad.gif" alt="Feliz Navidad">
+        </div>
+        <p class="cover-hint">🎄 Pulsa para entrar 🎄</p>
+    </div>
+
     <!-- Efecto de nieve -->
     <div id="snow-container"></div>
 
@@ -1291,7 +1351,7 @@
                                 ${mediaElement}
                             </div>
                             <div class="dice-container">
-                                <div class="dice" id="dice">0</div>
+                                <div class="dice" id="dice">?</div>
                             </div>
                         </div>
                     </div>
@@ -1368,47 +1428,72 @@
             diceSound.currentTime = 0;
             diceSound.play().catch(err => console.log('Error al reproducir sonido:', err));
 
-            // Mismo rango que el número final mostrado (fila del Excel - 1)
-            const maxParticipantNumber = Math.max(1, ...participants.map(p => p.id - 1));
-            let iterations = 0;
-            const maxIterations = 100;
-            const interval = 50;
-
-            const animation = setInterval(() => {
-                const randomNumber = Math.floor(Math.random() * maxParticipantNumber) + 1;
-                dice.textContent = randomNumber;
-                iterations++;
-
-                if (iterations >= maxIterations) {
-                    clearInterval(animation);
-                    diceSound.pause();
-                    diceSound.currentTime = 0;
-                    selectWinner();
-                }
-            }, interval);
-        }
-
-        // Seleccionar ganador
-        function selectWinner() {
-            const dice = document.getElementById('dice');
-            dice.classList.add('stopping');
-
             // Participantes que no han ganado ni han sido descartados en un resorteo
             const availableParticipants = participants.filter(p => !winners.includes(p.id));
-
             if (availableParticipants.length === 0) {
+                diceSound.pause();
                 drawing = false;
                 alert('No hay más participantes disponibles');
                 return;
             }
 
+            // El ganador se decide al principio: el dado frena y cae justo en su número
             const winner = availableParticipants[Math.floor(Math.random() * availableParticipants.length)];
+            // winner.id es la fila del Excel (fila 2 = participante 1)
+            const winnerNumber = winner.id - 1;
+            const maxParticipantNumber = Math.max(1, ...participants.map(p => p.id - 1));
+
+            const duration = 6000;          // duración total del giro (ms)
+            const totalRotation = 360 * 12; // vueltas completas: acaba recto
+            const easeOut = t => 1 - Math.pow(1 - t, 4);
+
+            let start = null;
+            let nextChange = 0;
+            let lastNumber = null;
+
+            const randomNumber = () => {
+                let n;
+                do {
+                    n = Math.floor(Math.random() * maxParticipantNumber) + 1;
+                } while (maxParticipantNumber > 2 && (n === lastNumber || n === winnerNumber));
+                return lastNumber = n;
+            };
+
+            dice.classList.remove('landed');
+
+            function frame(now) {
+                if (start === null) start = now;
+                const t = Math.min((now - start) / duration, 1);
+
+                // Giro que frena suavemente hasta pararse
+                dice.style.transform = `rotate(${totalRotation * easeOut(t)}deg)`;
+
+                if (t < 1) {
+                    // El número cambia cada vez más despacio (de 40 ms a ~600 ms)
+                    if (now - start >= nextChange) {
+                        dice.textContent = randomNumber();
+                        nextChange = (now - start) + 40 + 560 * Math.pow(t, 2.5);
+                    }
+                    requestAnimationFrame(frame);
+                    return;
+                }
+
+                dice.style.transform = '';
+                dice.textContent = winnerNumber;
+                dice.classList.add('landed');
+                diceSound.pause();
+                diceSound.currentTime = 0;
+                showWinner(winner);
+            }
+
+            requestAnimationFrame(frame);
+        }
+
+        // Mostrar el ganador cuando el dado se ha parado
+        function showWinner(winner) {
             const prize = prizes[currentPrizeIndex];
 
             setTimeout(() => {
-                // winner.id es la fila del Excel (fila 2 = participante 1)
-                dice.textContent = winner.id - 1;
-
                 // Mostrar información del ganador
                 const winnerInfo = document.getElementById('winner-info');
                 document.getElementById('winner-name').textContent = winner.name;
@@ -1428,7 +1513,7 @@
                     drawing = false;
                     showRaffleControls();
                 }, 1500);
-            }, 2000);
+            }, 700);
         }
 
         // Mostrar los botones Siguiente / Resortear
@@ -1498,41 +1583,48 @@
             }
         });
 
-        // Guardar ganador en el servidor
+        // Guardar ganador en el servidor, con reintentos (guardar es repetible)
         async function saveWinner(participantId, prizeTitle, prizeRow) {
-            try {
-                const response = await fetch('sorteo.php', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        participant_id: participantId,
-                        prize: prizeTitle,
-                        prize_row: prizeRow
-                    })
-                });
-
-                if (!response.ok) {
-                    throw new Error(`Error HTTP: ${response.status}`);
-                }
-
-                const contentType = response.headers.get('content-type');
-                if (contentType && contentType.includes('application/json')) {
-                    const result = await response.json();
-                    if (result.error) {
-                        throw new Error(result.error);
+            const maxAttempts = 3;
+            for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+                try {
+                    await postWinner(participantId, prizeTitle, prizeRow);
+                    return true;
+                } catch (error) {
+                    console.error(`Error al guardar ganador (intento ${attempt}/${maxAttempts}):`, error);
+                    if (attempt < maxAttempts) {
+                        await new Promise(resolve => setTimeout(resolve, 1500));
+                        continue;
                     }
-                } else {
-                    const text = await response.text();
-                    console.error('Respuesta no JSON al guardar:', text);
-                    throw new Error('respuesta no válida del servidor');
+                    // Avisar al operador: el Excel no ha quedado actualizado
+                    alert(`⚠️ NO se ha guardado en el Excel el premio "${prizeTitle}" (participante ${participantId - 1}).\n` +
+                          `Anótalo a mano. Detalle: ${error.message}`);
+                    return false;
                 }
-            } catch (error) {
-                console.error('Error al guardar ganador:', error);
-                // Avisar al operador: el Excel no ha quedado actualizado
-                alert(`⚠️ NO se ha guardado en el Excel el premio "${prizeTitle}" (fila ${participantId}).\n` +
-                      `Anótalo a mano. Detalle: ${error.message}`);
+            }
+        }
+
+        // Una petición de guardado (lanza error si el servidor no lo confirma)
+        async function postWinner(participantId, prizeTitle, prizeRow) {
+            const response = await fetch('sorteo.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    participant_id: participantId,
+                    prize: prizeTitle,
+                    prize_row: prizeRow
+                })
+            });
+
+            const contentType = response.headers.get('content-type') || '';
+            const result = contentType.includes('application/json') ? await response.json() : null;
+            if (!result) {
+                throw new Error(`respuesta no válida del servidor (HTTP ${response.status})`);
+            }
+            if (!response.ok || !result.success) {
+                throw new Error(result.error || `Error HTTP: ${response.status}`);
             }
         }
 
@@ -1550,13 +1642,13 @@
                 })
             });
 
-            if (!response.ok) {
-                throw new Error(`Error HTTP: ${response.status}`);
+            const contentType = response.headers.get('content-type') || '';
+            const result = contentType.includes('application/json') ? await response.json() : null;
+            if (!result) {
+                throw new Error(`respuesta no válida del servidor (HTTP ${response.status})`);
             }
-
-            const result = await response.json();
-            if (!result.success) {
-                throw new Error(result.error || 'Error desconocido');
+            if (!response.ok || !result.success) {
+                throw new Error(result.error || `Error HTTP: ${response.status}`);
             }
             return result;
         }
@@ -1773,7 +1865,24 @@
         // Inicializar
         createSnowflakes();
         loadData();
-        startHohohoLoop(); // Iniciar sonido ho-ho-ho
+
+        // Portada: al pulsar se oculta y arranca el ho-ho-ho
+        // (el clic desbloquea el audio en el navegador)
+        // Reiniciar el GIF de la portada cada 10 s mientras se muestra
+        const coverGifInterval = setInterval(() => {
+            const gif = document.getElementById('cover-gif');
+            gif.src = 'img/postal_navidad.gif?t=' + Date.now();
+        }, 10000);
+
+        function enterFromCover() {
+            const cover = document.getElementById('cover-screen');
+            if (cover.classList.contains('closing')) return;
+            clearInterval(coverGifInterval);
+            hohohoStarted = true;
+            playHohoho(); // Suena una sola vez al entrar
+            cover.classList.add('closing');
+            setTimeout(() => cover.classList.add('hidden'), 800);
+        }
 
         // Auto-avanzar slider cada 4 segundos
         setInterval(() => {

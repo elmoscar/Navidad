@@ -46,12 +46,68 @@ if (!file_exists($backupDir)) {
     mkdir($backupDir, 0777, true);
 }
 
-// Función para crear backup
+// Función para crear backup (si falla, no se escribe nada)
 function createBackup($file, $backupDir) {
-    $timestamp = date('Y-m-d_His');
-    $backupFile = $backupDir . '/sorteo_' . $timestamp . '.xlsx';
-    copy($file, $backupFile);
+    $base = $backupDir . '/sorteo_' . date('Y-m-d_His');
+    $backupFile = $base . '.xlsx';
+    // Dos escrituras en el mismo segundo no deben pisarse la copia
+    for ($i = 2; file_exists($backupFile); $i++) {
+        $backupFile = $base . '_' . $i . '.xlsx';
+    }
+    if (!copy($file, $backupFile) || !isValidXlsx($backupFile)) {
+        throw new Exception('No se pudo crear la copia de seguridad; no se ha modificado el Excel');
+    }
     return $backupFile;
+}
+
+// Comprueba que un fichero es un .xlsx completo (ZIP con el libro dentro)
+function isValidXlsx($file) {
+    clearstatcache(true, $file);
+    if (!is_file($file) || filesize($file) === 0) {
+        return false;
+    }
+    $zip = new ZipArchive();
+    if ($zip->open($file) !== true) {
+        return false;
+    }
+    $ok = $zip->numFiles > 0 && $zip->locateName('xl/workbook.xml') !== false;
+    $zip->close();
+    return $ok;
+}
+
+// Error claro si el Excel está abierto en Microsoft Excel (deja un fichero ~$)
+function assertNotOpenInExcel($excelFile) {
+    $lockFile = dirname($excelFile) . '/~$' . basename($excelFile);
+    if (file_exists($lockFile)) {
+        throw new Exception('El Excel está abierto en Microsoft Excel. Ciérralo y vuelve a intentarlo.');
+    }
+}
+
+// Guardado seguro: nunca se escribe directamente sobre el Excel bueno.
+// 1) copia de seguridad, 2) escribir en un temporal, 3) validarlo, 4) sustituir.
+function saveSpreadsheet($spreadsheet, $excelFile, $backupDir) {
+    assertNotOpenInExcel($excelFile);
+    $backupFile = createBackup($excelFile, $backupDir);
+
+    $tmpFile = dirname($excelFile) . '/.sorteo-tmp-' . getmypid() . '.xlsx';
+    $writer = new Xlsx($spreadsheet);
+    $writer->save($tmpFile);
+
+    if (!isValidXlsx($tmpFile)) {
+        @unlink($tmpFile);
+        throw new Exception('El fichero generado no es válido; no se ha modificado el Excel');
+    }
+
+    if (!@rename($tmpFile, $excelFile)) {
+        @unlink($tmpFile);
+        throw new Exception('No se pudo sustituir el Excel (¿abierto en otro programa o sincronizándose?). No se ha modificado.');
+    }
+
+    if (!isValidXlsx($excelFile)) {
+        // Último recurso: volver a dejar la copia de seguridad
+        copy($backupFile, $excelFile);
+        throw new Exception('El Excel quedó dañado al guardar; se ha restaurado la copia de seguridad');
+    }
 }
 
 // Función auxiliar para buscar hoja ignorando mayúsculas/minúsculas
@@ -161,14 +217,9 @@ function saveWinner($spreadsheet, $participantId, $prizeTitle, $prizeRow, $excel
         
         // Marcar el premio como entregado en la hoja regalos (columna D)
         $regalosSheet->setCellValue('D' . $prizeRow, 'entregado');
-        
-        // Crear backup antes de guardar
-        createBackup($excelFile, $backupDir);
-        
-        // Guardar el archivo
-        $writer = new Xlsx($spreadsheet);
-        $writer->save($excelFile);
-        
+
+        saveSpreadsheet($spreadsheet, $excelFile, $backupDir);
+
         return true;
     } catch (Exception $e) {
         throw new Exception('Error al guardar ganador: ' . $e->getMessage());
@@ -190,14 +241,9 @@ function resetPrize($spreadsheet, $participantId, $prizeRow, $excelFile, $backup
         
         // Limpiar el estado entregado en la hoja regalos (columna D)
         $regalosSheet->setCellValue('D' . $prizeRow, '');
-        
-        // Crear backup antes de guardar
-        createBackup($excelFile, $backupDir);
-        
-        // Guardar el archivo
-        $writer = new Xlsx($spreadsheet);
-        $writer->save($excelFile);
-        
+
+        saveSpreadsheet($spreadsheet, $excelFile, $backupDir);
+
         return true;
     } catch (Exception $e) {
         throw new Exception('Error al resetear premio: ' . $e->getMessage());
@@ -208,6 +254,16 @@ try {
     // Verificar que el archivo existe
     if (!file_exists($excelFile)) {
         throw new Exception('No se encontró el archivo de sorteo');
+    }
+
+    // Serializar las escrituras: cada POST lee y reescribe el Excel entero
+    $lockHandle = @fopen(dirname($excelFile) . '/.sorteo.lock', 'c');
+    if ($lockHandle) {
+        flock($lockHandle, $_SERVER['REQUEST_METHOD'] === 'POST' ? LOCK_EX : LOCK_SH);
+    }
+
+    if (!isValidXlsx($excelFile)) {
+        throw new Exception('El Excel del sorteo está dañado o bloqueado. Restaura la última copia de censo-privado/backups.');
     }
 
     // Cargar el archivo Excel
