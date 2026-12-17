@@ -202,6 +202,78 @@ function getParticipants($spreadsheet) {
     }
 }
 
+// Premios ya entregados (columna D = "entregado"), cada uno con su ganador.
+// El ganador se busca en la hoja "sorteo" por el título del premio en la columna H.
+// Si hay varios premios con el mismo título, se reparten en orden de fila.
+function getDeliveredPrizes($spreadsheet) {
+    try {
+        $regalosSheet = getSheetByNameCaseInsensitive($spreadsheet, 'regalos');
+        $sorteoSheet = getSheetByNameCaseInsensitive($spreadsheet, 'sorteo');
+        if (!$regalosSheet || !$sorteoSheet) {
+            throw new Exception('No se encontraron las hojas necesarias');
+        }
+
+        // Participantes con premio asignado
+        $assigned = [];
+        $highestRow = $sorteoSheet->getHighestRow();
+        for ($row = 2; $row <= $highestRow; $row++) {
+            $name = $sorteoSheet->getCell('E' . $row)->getValue();
+            $prize = $sorteoSheet->getCell('H' . $row)->getValue();
+            if (!empty($name) && !empty($prize)) {
+                $assigned[] = [
+                    'id' => $row,
+                    'name' => trim($name),
+                    'department' => trim((string) $sorteoSheet->getCell('B' . $row)->getValue()),
+                    'company' => trim((string) $sorteoSheet->getCell('C' . $row)->getValue()),
+                    'prize' => strtolower(trim($prize)),
+                    'used' => false
+                ];
+            }
+        }
+
+        $delivered = [];
+        $highestRow = $regalosSheet->getHighestRow();
+        for ($row = 1; $row <= $highestRow; $row++) {
+            $title = $regalosSheet->getCell('A' . $row)->getValue();
+            $image = $regalosSheet->getCell('B' . $row)->getValue();
+            $video = $regalosSheet->getCell('C' . $row)->getValue();
+            $state = $regalosSheet->getCell('D' . $row)->getValue();
+
+            if (empty($title) || empty($image) || strtolower(trim($state)) !== 'entregado') {
+                continue;
+            }
+
+            $winner = null;
+            $key = strtolower(trim($title));
+            foreach ($assigned as &$p) {
+                if (!$p['used'] && $p['prize'] === $key) {
+                    $p['used'] = true;
+                    $winner = [
+                        'id' => $p['id'],
+                        'name' => $p['name'],
+                        'department' => $p['department'],
+                        'company' => $p['company']
+                    ];
+                    break;
+                }
+            }
+            unset($p);
+
+            $delivered[] = [
+                'row' => $row,
+                'title' => trim($title),
+                'image' => strtolower(trim($image)),
+                'video' => !empty($video) ? strtolower(trim($video)) : null,
+                'winner' => $winner
+            ];
+        }
+
+        return $delivered;
+    } catch (Exception $e) {
+        throw new Exception('Error al leer premios entregados: ' . $e->getMessage());
+    }
+}
+
 // Función para guardar ganador en el Excel
 function saveWinner($spreadsheet, $participantId, $prizeTitle, $prizeRow, $excelFile, $backupDir) {
     try {
@@ -316,12 +388,14 @@ try {
     // Manejar peticiones GET (obtener datos)
     $prizes = getPrizes($spreadsheet);
     $participants = getParticipants($spreadsheet);
+    $delivered = getDeliveredPrizes($spreadsheet);
 
     // Limpiar buffer y enviar respuesta
     ob_end_clean();
     echo json_encode([
         'prizes' => $prizes,
-        'participants' => $participants
+        'participants' => $participants,
+        'delivered' => $delivered
     ]);
 
 } catch (Exception $e) {

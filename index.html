@@ -75,10 +75,10 @@
             animation: fadeIn 1.5s ease;
         }
 
-        #cover-screen .cover-card img {
+        #cover-screen .cover-card video {
             display: block;
-            max-height: 55vh;
-            max-width: 80vw;
+            max-height: 60vh;
+            max-width: 85vw;
             border-radius: 12px;
         }
 
@@ -1065,7 +1065,7 @@
     <div id="cover-screen" onclick="enterFromCover()">
         <img src="img/UE_2_color.png" alt="Unidad Editorial" class="cover-logo">
         <div class="cover-card">
-            <img id="cover-gif" src="img/postal_navidad.gif" alt="Feliz Navidad">
+            <video id="cover-video" src="img/06_animaciones_horizontal.mp4" autoplay muted loop playsinline></video>
         </div>
         <p class="cover-hint">🎄 Pulsa para entrar 🎄</p>
     </div>
@@ -1187,9 +1187,14 @@
                     throw new Error(data.error);
                 }
                 
-                prizes = data.prizes;
+                // Si el sorteo se cortó, los premios ya entregados van delante
+                // (se ven en el carrusel) y el sorteo continúa desde el primero pendiente
+                const delivered = data.delivered || [];
+                prizes = [...delivered, ...data.prizes];
                 participants = data.participants;
-                
+                currentPrizeIndex = delivered.length;
+                restoreHistory(delivered);
+
                 displaySlider();
             } catch (error) {
                 console.error('Error al cargar datos:', error);
@@ -1689,6 +1694,14 @@
 
             // Volver a poner el premio en la cola, al final, sin recargar
             const prize = prizes.find(p => p.row === prizeRow);
+
+            // Ganador recuperado del Excel al arrancar: no estaba en la lista de participantes
+            if (prize && prize.winner) {
+                if (!participants.some(p => p.id === participantId)) {
+                    participants.push(prize.winner);
+                }
+                delete prize.winner;
+            }
             const alreadyQueued = prizes.slice(currentPrizeIndex + 1).some(p => p.row === prizeRow);
             if (prize && !alreadyQueued) {
                 prizes.push(prize);
@@ -1709,25 +1722,43 @@
             }
         }
 
-        // Agregar al historial
+        // Pintar en la columna derecha los ganadores guardados en el Excel
+        function restoreHistory(delivered) {
+            document.getElementById('history-list').innerHTML = '';
+            delivered.forEach(prize => addToHistory(prize, prize.winner));
+            updateResetAllButton();
+        }
+
+        // Agregar al historial (winner puede ser null si el Excel tiene el premio
+        // entregado pero no se encuentra quién lo ganó)
         function addToHistory(prize, winner) {
             const historyList = document.getElementById('history-list');
             const historyItem = document.createElement('div');
             historyItem.className = 'history-item';
-            historyItem.setAttribute('data-participant-id', winner.id);
             historyItem.setAttribute('data-prize-row', prize.row);
-            historyItem.innerHTML = `
-                <img src="img/${prize.image}" alt="${prize.title}">
-                <div class="history-item-info">
-                    <div class="history-prize-title">${prize.title}</div>
-                    <div class="history-winner">${winner.name}</div>
-                    <div class="history-company">${winner.company}</div>
-                    <div class="history-department">${winner.department}</div>
-                    <button class="reset-button" onclick="resetPrize(${winner.id}, ${prize.row}, this.parentElement.parentElement)">
-                        🔄 Volver a sortear
-                    </button>
-                </div>
-            `;
+            if (winner) {
+                historyItem.setAttribute('data-participant-id', winner.id);
+                historyItem.innerHTML = `
+                    <img src="img/${prize.image}" alt="${prize.title}">
+                    <div class="history-item-info">
+                        <div class="history-prize-title">${prize.title}</div>
+                        <div class="history-winner">${winner.name}</div>
+                        <div class="history-company">${winner.company}</div>
+                        <div class="history-department">${winner.department}</div>
+                        <button class="reset-button" onclick="resetPrize(${winner.id}, ${prize.row}, this.parentElement.parentElement)">
+                            🔄 Volver a sortear
+                        </button>
+                    </div>
+                `;
+            } else {
+                historyItem.innerHTML = `
+                    <img src="img/${prize.image}" alt="${prize.title}">
+                    <div class="history-item-info">
+                        <div class="history-prize-title">${prize.title}</div>
+                        <div class="history-winner">Ganador no encontrado en el censo</div>
+                    </div>
+                `;
+            }
             historyList.insertBefore(historyItem, historyList.firstChild);
 
             updateResetAllButton();
@@ -1768,6 +1799,8 @@
 
             try {
                 for (const item of historyItems) {
+                    // Entradas sin ganador conocido: no hay fila de participante que limpiar
+                    if (!item.hasAttribute('data-participant-id')) continue;
                     const participantId = parseInt(item.getAttribute('data-participant-id'));
                     const prizeRow = parseInt(item.getAttribute('data-prize-row'));
                     await postReset(participantId, prizeRow);
@@ -1868,20 +1901,16 @@
 
         // Portada: al pulsar se oculta y arranca el ho-ho-ho
         // (el clic desbloquea el audio en el navegador)
-        // Reiniciar el GIF de la portada cada 10 s mientras se muestra
-        const coverGifInterval = setInterval(() => {
-            const gif = document.getElementById('cover-gif');
-            gif.src = 'img/postal_navidad.gif?t=' + Date.now();
-        }, 10000);
-
         function enterFromCover() {
             const cover = document.getElementById('cover-screen');
             if (cover.classList.contains('closing')) return;
-            clearInterval(coverGifInterval);
             hohohoStarted = true;
             playHohoho(); // Suena una sola vez al entrar
             cover.classList.add('closing');
-            setTimeout(() => cover.classList.add('hidden'), 800);
+            setTimeout(() => {
+                cover.classList.add('hidden');
+                document.getElementById('cover-video').pause();
+            }, 800);
         }
 
         // Auto-avanzar slider cada 4 segundos
